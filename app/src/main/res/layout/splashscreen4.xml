@@ -89,12 +89,12 @@
         </LinearLayout>
 
         <!-- Start Button -->
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/startButton"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:text="Mulai"
-            android:textSize="16sp"
+            android:textSize="14sp"
             android:textColor="#FFFFFF"
             android:background="@drawable/button"
             android:layout_marginBottom="32dp" />

@@ -174,7 +174,7 @@
                     android:textSize="14sp" />
 
                 <!-- Route Button -->
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/routeButton"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
@@ -182,7 +182,7 @@
                     android:background="@drawable/button"
                     android:text="Tampilkan Rute"
                     android:textColor="#FFFFFF"
-                    android:textSize="16sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
             </LinearLayout>
