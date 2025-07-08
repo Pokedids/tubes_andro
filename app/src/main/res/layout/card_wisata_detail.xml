@@ -76,6 +76,7 @@
                             android:layout_height="17dp"
                             android:layout_marginEnd="6dp"
                             android:src="@drawable/ic_gunung" />
+
                         <TextView
                             android:id="@+id/categoryText"
                             android:layout_width="wrap_content"
