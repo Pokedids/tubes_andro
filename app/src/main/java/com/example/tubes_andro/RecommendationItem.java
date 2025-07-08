@@ -1,25 +1,24 @@
+// RecommendationItem.java (Revisi)
 package com.example.tubes_andro;
 
-public class RecommendationItem {
-    private String title;
-    private String location;
-    private int imageResource;
+import java.io.Serializable; // Pastikan ini diimport
 
-    public RecommendationItem(String title, String location, int imageResource) {
-        this.title = title;
-        this.location = location;
-        this.imageResource = imageResource;
+// RecommendationItem juga harus Serializable agar bisa dikirim di Intent jika diperlukan
+// Meskipun di kasus ini, kita mengirim TourismPlace, ini good practice.
+public class RecommendationItem implements Serializable {
+
+    private TourismPlace tourismPlace; // Simpan objek TourismPlace lengkap
+
+    public RecommendationItem(TourismPlace tourismPlace) {
+        this.tourismPlace = tourismPlace;
     }
 
-    public String getTitle() {
-        return title;
+    public TourismPlace getTourismPlace() { // Getter baru untuk TourismPlace
+        return tourismPlace;
     }
 
-    public String getLocation() {
-        return location;
-    }
-
-    public int getImageResource() {
-        return imageResource;
-    }
+    // Getter lama yang sekarang mendelegasikan ke TourismPlace
+    public String getTitle() { return tourismPlace.getName(); }
+    public String getLocation() { return tourismPlace.getLocation(); }
+    public String getImageUrl() { return tourismPlace.getImageUrl(); }
 }

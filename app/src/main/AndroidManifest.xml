@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"
@@ -13,7 +14,6 @@
         android:theme="@style/Theme.Tubes_andro"
         tools:targetApi="31">
 
-        <!-- Splash screen pertama -->
         <activity
             android:name=".SplashScreen1Activity"
             android:exported="true">
@@ -23,10 +23,12 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".SplashScreen2Activity" />
-        <activity android:name=".SplashScreen3Activity" />
-        <activity android:name=".SplashScreen4Activity" />
-    </application>
+        <activity android:name=".SplashScreen2Activity" android:exported="false"/>
+        <activity android:name=".SplashScreen3Activity" android:exported="false"/>
+        <activity android:name=".SplashScreen4Activity" android:exported="false"/>
+        <activity android:name=".MainActivity" android:exported="false"/>
+        <activity android:name=".TourismDetailActivity" android:exported="false"/>
 
+    </application>
 
 </manifest>
