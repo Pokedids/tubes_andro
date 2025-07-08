@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">tubes_andro</string>
+    <string name="search_hint">Telusuri di sini</string>
+    <string name="your_location">Lokasi kamu</string>
+    <string name="location_detail">Diputukur, Kota Bandung, Jawa ba...</string>
+    <string name="mountain">Gunung</string>
+    <string name="camping">Camping</string>
+    <string name="gun">Gun</string>
+    <string name="recommendations">Rekomendasi</string>
+    <string name="see_all">Lihat semua</string>
+    <string name="near_you">Dekat lokasimu</string>
+    <string name="read_more">Read more</string>
 </resources>

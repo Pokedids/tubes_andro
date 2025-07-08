@@ -26,6 +26,7 @@
         <activity android:name=".SplashScreen2Activity" />
         <activity android:name=".SplashScreen3Activity" />
         <activity android:name=".SplashScreen4Activity" />
+        <activity android:name=".MainActivity" />
     </application>
 
 
