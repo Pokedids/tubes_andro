@@ -65,7 +65,7 @@
                     android:layout_marginEnd="12dp"
                     android:background="@drawable/location_bg"
                     android:padding="8dp"
-                    android:src="@drawable/ic_location" />
+                    android:src="@drawable/ic_location1" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -76,11 +76,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Lokasi kamu"
-                        android:textColor="#2196F3"
+                        android:textColor="@color/blue_mineral"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/currentLocationTextView"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Diputukur, Kota Bandung, Jawa ba..."
@@ -190,7 +191,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Lihat semua"
-                android:textColor="#2196F3"
+                android:textColor="@color/blue_mineral"
                 android:textSize="14sp" />
 
         </LinearLayout>
@@ -222,7 +223,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Lihat semua"
-                android:textColor="#2196F3"
+                android:textColor="@color/blue_mineral"
                 android:textSize="14sp" />
 
         </LinearLayout>

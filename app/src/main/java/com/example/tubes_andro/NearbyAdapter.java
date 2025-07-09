@@ -1,8 +1,8 @@
-// NearbyAdapter.java (Revisi)
+// NearbyAdapter.java (Revisi Final untuk Menyelaraskan ID View)
 package com.example.tubes_andro;
 
-import android.content.Context; // Import Context
-import android.content.Intent; // Import Intent
+import android.content.Context;
+import android.content.Intent;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,19 +12,21 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 
 public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder> {
 
     private List<NearbyItem> items;
-    private Context context; // Tambahkan variabel context
+    private Context context;
+    private int layoutResId;
+
     private static final String TAG = "NearbyAdapterDebug";
 
-    // Ubah konstruktor untuk menerima Context
-    public NearbyAdapter(List<NearbyItem> items, Context context) {
+    public NearbyAdapter(List<NearbyItem> items, Context context, int layoutResId) {
         this.items = items;
-        this.context = context; // Inisialisasi context
+        this.context = context;
+        this.layoutResId = layoutResId;
     }
 
     public void updateData(List<NearbyItem> newData) {
@@ -41,45 +43,79 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_nearby, parent, false); // Pastikan ini layout yang benar
-        Log.d(TAG, "onCreateViewHolder called.");
+                .inflate(layoutResId, parent, false);
         return new ViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         NearbyItem item = items.get(position);
+
         Log.d(TAG, "onBindViewHolder called for position: " + position +
-                ", Title: " + item.getTitle() +
+                ", Name: " + item.getTitle() +
                 ", Location: " + item.getLocation() +
+                ", Distance: " + item.getDistance() +
                 ", Image URL: " + item.getImageUrl());
 
-        holder.titleTextView.setText(item.getTitle());
-        holder.locationTextView.setText(item.getLocation());
-        holder.distanceTextView.setText(item.getDistance());
-        holder.descriptionTextView.setText(item.getDescription());
+        // Mengisi data ke View dengan pengecekan null untuk kompatibilitas layout
+        if (holder.titleTextView != null) { // Untuk item_nearby.xml
+            holder.titleTextView.setText(item.getTitle());
+        } else if (holder.destinationName != null) { // Untuk item_nearby_full_list_place.xml
+            holder.destinationName.setText(item.getTitle());
+        }
 
-        Glide.with(holder.imageView.getContext())
-                .load(item.getImageUrl())
-                .placeholder(R.drawable.error)
-                .error(R.drawable.error)
-                .into(holder.imageView);
+        if (holder.locationTextView != null) { // Untuk item_nearby.xml
+            holder.locationTextView.setText(item.getLocation());
+        } else if (holder.destinationLocation != null) { // Untuk item_nearby_full_list_place.xml
+            holder.destinationLocation.setText(item.getLocation());
+        }
 
-        // --- Tambahkan OnClickListener ke itemView (keseluruhan item) ---
+        if (holder.distanceTextView != null) { // Untuk item_nearby.xml
+            holder.distanceTextView.setText(item.getDistance());
+        } else if (holder.distanceText != null) { // Untuk item_nearby_full_list_place.xml
+            holder.distanceText.setText(item.getDistance());
+        }
+
+        if (holder.descriptionTextView != null) { // Hanya ada di item_nearby.xml
+            holder.descriptionTextView.setText(item.getDescription());
+        }
+
+        // Untuk ImageView
+        ImageView targetImageView = null;
+        if (holder.imageView != null) { // Untuk item_nearby.xml
+            targetImageView = holder.imageView;
+        } else if (holder.destinationImage != null) { // Untuk item_nearby_full_list_place.xml
+            targetImageView = holder.destinationImage;
+        }
+
+        if (targetImageView != null) {
+            Glide.with(targetImageView.getContext())
+                    .load(item.getTourismPlace().getImageUrl())
+                    .placeholder(R.drawable.error)
+                    .error(R.drawable.error)
+                    .into(targetImageView);
+        } else {
+            Log.e(TAG, "ImageView not found for item: " + item.getTitle());
+        }
+
+
         holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                // Dapatkan objek TourismPlace yang terkait dengan item yang diklik
-                TourismPlace clickedPlace = item.getTourismPlace();
-
-                // Buat Intent untuk memulai TourismDetailActivity
-                Intent intent = new Intent(context, TourismDetailActivity.class); // Gunakan context yang disimpan
-                // Kirim objek TourismPlace melalui Intent
-                intent.putExtra(TourismDetailActivity.EXTRA_TOURISM_PLACE, clickedPlace);
-                // Mulai Activity
-                context.startActivity(intent); // Gunakan context yang disimpan
+                Intent intent = new Intent(context, TourismDetailActivity.class);
+                intent.putExtra(TourismDetailActivity.EXTRA_TOURISM_PLACE, item.getTourismPlace());
+                context.startActivity(intent);
             }
         });
+
+        if (holder.moreDetailsText != null) { // Hanya ada di item_nearby_full_list_place.xml
+            holder.moreDetailsText.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    holder.itemView.performClick();
+                }
+            });
+        }
     }
 
     @Override
@@ -88,14 +124,31 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        ImageView imageView;
-        TextView titleTextView;
-        TextView locationTextView;
-        TextView distanceTextView;
-        TextView descriptionTextView;
+        // Deklarasi semua ID yang mungkin ada di kedua layout
+        // ID dari item_nearby_full_list_place.xml
+        ImageView destinationImage;
+        TextView destinationName;
+        TextView destinationLocation;
+        TextView distanceText;
+        TextView moreDetailsText;
+
+        // ID dari item_nearby.xml
+        ImageView imageView; // Menggunakan imageView sesuai item_nearby.xml
+        TextView titleTextView; // Menggunakan titleTextView sesuai item_nearby.xml
+        TextView locationTextView; // Menggunakan locationTextView sesuai item_nearby.xml
+        TextView distanceTextView; // Menggunakan distanceTextView sesuai item_nearby.xml
+        TextView descriptionTextView; // Menggunakan descriptionTextView sesuai item_nearby.xml
+
 
         ViewHolder(View itemView) {
             super(itemView);
+            // Inisialisasi semua ID dengan pengecekan null karena tidak semua akan ada di setiap layout
+            destinationImage = itemView.findViewById(R.id.destinationImage);
+            destinationName = itemView.findViewById(R.id.destinationName);
+            destinationLocation = itemView.findViewById(R.id.destinationLocation);
+            distanceText = itemView.findViewById(R.id.distanceText);
+            moreDetailsText = itemView.findViewById(R.id.moreDetailsText);
+
             imageView = itemView.findViewById(R.id.imageView);
             titleTextView = itemView.findViewById(R.id.titleTextView);
             locationTextView = itemView.findViewById(R.id.locationTextView);

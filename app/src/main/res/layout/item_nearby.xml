@@ -48,7 +48,7 @@
                     android:id="@+id/distanceTextView"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#2196F3"
+                    android:textColor="@color/blue_mineral"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -61,12 +61,11 @@
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:text="📍"
-                    android:textSize="10sp" />
+                <ImageView
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:src="@drawable/ic_location"
+                    android:layout_marginEnd="4dp" />
 
                 <TextView
                     android:id="@+id/locationTextView"
@@ -89,7 +88,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="Read more"
-                android:textColor="#2196F3"
+                android:textColor="@color/blue_mineral"
                 android:textSize="14sp" />
 
         </LinearLayout>

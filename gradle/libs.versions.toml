@@ -10,6 +10,7 @@ constraintlayout = "2.2.1"
 room = "2.7.2"
 roomCommonJvm = "2.7.2"
 glide = "4.16.0"
+playservices-location = "21.3.0"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -25,6 +26,7 @@ room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-common-jvm = { group = "androidx.room", name = "room-common-jvm", version.ref = "roomCommonJvm" }
 glide = { group = "com.github.bumptech.glide", name = "glide", version.ref = "glide" } # Tambahkan ini
 glide-compiler = { group = "com.github.bumptech.glide", name = "compiler", version.ref = "glide" } # Tambahkan ini
+playservices-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playservices-location" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

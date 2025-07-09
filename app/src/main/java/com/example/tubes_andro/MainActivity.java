@@ -1,19 +1,31 @@
-// MainActivity.java (Revisi untuk "Lihat Semua" Click Listener)
 package com.example.tubes_andro;
 
-import android.content.Intent; // Import Intent
+import android.Manifest; // Import ini
+import android.content.Intent;
+import android.content.pm.PackageManager; // Import ini
+import android.location.Address; // Import ini
+import android.location.Geocoder; // Import ini
 import android.os.Bundle;
-import android.util.Log;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.View; // Import View
+import android.util.Log;
+import android.view.View;
 import android.widget.EditText;
-import android.widget.TextView; // Import TextView
+import android.widget.TextView;
+import android.widget.Toast; // Import ini
 
+import androidx.annotation.NonNull; // Import ini
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat; // Import ini
+import androidx.core.content.ContextCompat; // Import ini
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.gms.location.FusedLocationProviderClient; // Import ini
+import com.google.android.gms.location.LocationServices; // Import ini
+import com.google.android.gms.tasks.OnSuccessListener; // Import ini
+
+import java.io.IOException; // Import ini
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -30,8 +42,14 @@ public class MainActivity extends AppCompatActivity {
     private EditText searchEditText;
     private List<TourismPlace> allTourismPlaces;
 
-    private TextView seeAllRecommendationsText; // Deklarasi TextView "Lihat semua" Rekomendasi
-    private TextView seeAllNearbyText;           // Deklarasi TextView "Lihat semua" Dekat Lokasimu
+    private TextView seeAllRecommendationsText;
+    private TextView seeAllNearbyText;
+
+    private TextView currentLocationTextView; // Deklarasi TextView untuk lokasi
+
+    // Untuk Lokasi
+    private FusedLocationProviderClient fusedLocationClient; // Deklarasi FusedLocationProviderClient
+    private static final int LOCATION_PERMISSION_REQUEST_CODE = 1001; // Kode request permission
 
     private static final String TAG = "MainActivityDebug";
 
@@ -46,22 +64,28 @@ public class MainActivity extends AppCompatActivity {
         setupRecyclerViews();
         loadDataFromDatabase();
         setupSearch();
-        setupSeeAllButtons(); // Panggil metode baru untuk tombol "Lihat Semua"
+        setupSeeAllButtons();
+
+        // Inisialisasi FusedLocationProviderClient
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+
+        // Memulai proses mendapatkan lokasi
+        requestLocationPermissions();
     }
 
     private void initViews() {
         recommendationRecyclerView = findViewById(R.id.recommendationRecyclerView);
         nearbyRecyclerView = findViewById(R.id.nearbyRecyclerView);
         searchEditText = findViewById(R.id.searchEditText);
-        seeAllRecommendationsText = findViewById(R.id.seeAllRecommendationsText); // Pastikan ID ini ada di beranda.xml
-        seeAllNearbyText = findViewById(R.id.seeAllNearbyText);                   // Pastikan ID ini ada di beranda.xml
+        seeAllRecommendationsText = findViewById(R.id.seeAllRecommendationsText);
+        seeAllNearbyText = findViewById(R.id.seeAllNearbyText);
+        currentLocationTextView = findViewById(R.id.currentLocationTextView); // Inisialisasi TextView lokasi
     }
 
     private void setupRecyclerViews() {
         recommendationAdapter = new RecommendationAdapter(new ArrayList<RecommendationItem>(), MainActivity.this);
-        nearbyAdapter = new NearbyAdapter(new ArrayList<NearbyItem>(), MainActivity.this);
-
-        recommendationRecyclerView.setLayoutManager(
+        // UBAH BARIS INI: Gunakan R.layout.nearby_item untuk NearbyAdapter di MainActivity
+        nearbyAdapter = new NearbyAdapter(new ArrayList<NearbyItem>(), MainActivity.this, R.layout.item_nearby);        recommendationRecyclerView.setLayoutManager(
                 new LinearLayoutManager(MainActivity.this, LinearLayoutManager.HORIZONTAL, false)
         );
         recommendationRecyclerView.setAdapter(recommendationAdapter);
@@ -130,14 +154,7 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    // --- Metode baru untuk setup tombol "Lihat Semua" ---
     private void setupSeeAllButtons() {
-        // Pastikan ID TextView "Lihat semua" ada di beranda.xml
-        // Jika belum ada, Anda perlu menambahkan android:id pada TextView "Lihat semua" di beranda.xml
-        // Contoh: android:id="@+id/seeAllRecommendationsText"
-        //         android:id="@+id/seeAllNearbyText"
-
-        // Untuk "Lihat semua" Rekomendasi
         TextView seeAllRecommendations = findViewById(R.id.seeAllRecommendationsText);
         if (seeAllRecommendations != null) {
             seeAllRecommendations.setOnClickListener(new View.OnClickListener() {
@@ -151,8 +168,6 @@ public class MainActivity extends AppCompatActivity {
             Log.e(TAG, "TextView with ID 'seeAllRecommendationsText' not found in beranda.xml");
         }
 
-
-        // Untuk "Lihat semua" Dekat Lokasimu
         TextView seeAllNearby = findViewById(R.id.seeAllNearbyText);
         if (seeAllNearby != null) {
             seeAllNearby.setOnClickListener(new View.OnClickListener() {
@@ -165,5 +180,144 @@ public class MainActivity extends AppCompatActivity {
         } else {
             Log.e(TAG, "TextView with ID 'seeAllNearbyText' not found in beranda.xml");
         }
+    }
+
+    // --- Metode untuk meminta izin lokasi ---
+    private void requestLocationPermissions() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, LOCATION_PERMISSION_REQUEST_CODE);
+        } else {
+            // Izin sudah diberikan, langsung dapatkan lokasi
+            getLastLocation();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == LOCATION_PERMISSION_REQUEST_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                // Izin diberikan, dapatkan lokasi
+                getLastLocation();
+            } else {
+                // Izin ditolak
+                Toast.makeText(this, "Izin lokasi diperlukan untuk fitur ini.", Toast.LENGTH_LONG).show();
+                currentLocationTextView.setText("Lokasi tidak tersedia");
+            }
+        }
+    }
+
+    // --- Metode untuk mendapatkan lokasi terakhir ---
+    private void getLastLocation() {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+                ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            // Permissions are not granted, should not happen if requestLocationPermissions is called first
+            return;
+        }
+
+        fusedLocationClient.getLastLocation()
+                .addOnSuccessListener(this, new OnSuccessListener<android.location.Location>() {
+                    @Override
+                    public void onSuccess(android.location.Location location) {
+                        if (location != null) {
+                            // Lokasi ditemukan
+                            Log.d(TAG, "Location found: " + location.getLatitude() + ", " + location.getLongitude());
+                            updateLocationUI(location);
+                            // TODO: Hitung jarak untuk nearby items di sini atau panggil metode lain
+                        } else {
+                            // Lokasi tidak ditemukan (bisa jadi karena GPS mati atau belum ada lokasi yang disimpan)
+                            Log.w(TAG, "Last known location is null. Trying for current location or prompt user.");
+                            currentLocationTextView.setText("Mencari lokasi...");
+                            // Anda bisa menambahkan requestLocationUpdates() di sini untuk mendapatkan update lokasi real-time
+                        }
+                    }
+                })
+                .addOnFailureListener(this, e -> {
+                    Log.e(TAG, "Error getting location: " + e.getMessage());
+                    currentLocationTextView.setText("Gagal mendapatkan lokasi");
+                });
+    }
+
+    // --- Metode untuk memperbarui UI dengan lokasi ---
+    private void updateLocationUI(android.location.Location location) {
+        Geocoder geocoder = new Geocoder(this, Locale.getDefault());
+        try {
+            List<Address> addresses = geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 1);
+            if (addresses != null && !addresses.isEmpty()) {
+                Address address = addresses.get(0);
+                String fullAddress = address.getAddressLine(0); // Alamat lengkap
+                String city = address.getLocality(); // Kota
+
+                if (fullAddress != null && !fullAddress.isEmpty()) {
+                    currentLocationTextView.setText(fullAddress);
+                    Log.d(TAG, "Location address: " + fullAddress);
+                } else if (city != null && !city.isEmpty()) {
+                    currentLocationTextView.setText(city);
+                    Log.d(TAG, "Location city: " + city);
+                } else {
+                    currentLocationTextView.setText(String.format(Locale.getDefault(), "Lat: %.4f, Long: %.4f", location.getLatitude(), location.getLongitude()));
+                    Log.d(TAG, "Location coordinates: " + location.getLatitude() + ", " + location.getLongitude());
+                }
+            } else {
+                currentLocationTextView.setText(String.format(Locale.getDefault(), "Lat: %.4f, Long: %.4f", location.getLatitude(), location.getLongitude()));
+                Log.d(TAG, "No address found for location. Coordinates: " + location.getLatitude() + ", " + location.getLongitude());
+            }
+        } catch (IOException e) {
+            Log.e(TAG, "Geocoder service not available or network issue: " + e.getMessage());
+            currentLocationTextView.setText("Gagal mendapatkan alamat");
+        }
+        // Sekarang setelah lokasi didapat, kita bisa memfilter nearby items
+        filterNearbyItemsByDistance(location);
+    }
+
+    // --- Metode baru untuk memfilter nearby items berdasarkan jarak ---
+    private void filterNearbyItemsByDistance(android.location.Location currentLocation) {
+        List<NearbyItem> calculatedNearbyItems = new ArrayList<>();
+
+        if (allTourismPlaces != null && !allTourismPlaces.isEmpty()) {
+            for (TourismPlace place : allTourismPlaces) {
+                float[] distanceResults = new float[1];
+                android.location.Location.distanceBetween(
+                        currentLocation.getLatitude(), currentLocation.getLongitude(),
+                        place.getLatitude(), place.getLongitude(),
+                        distanceResults
+                );
+                float distanceInMeters = distanceResults[0];
+                String distanceString;
+                if (distanceInMeters < 1000) {
+                    distanceString = String.format(Locale.getDefault(), "%.0f Meter", distanceInMeters);
+                } else {
+                    distanceString = String.format(Locale.getDefault(), "%.2f KM", distanceInMeters / 1000);
+                }
+
+                calculatedNearbyItems.add(new NearbyItem(place, distanceString));
+            }
+
+            // Urutkan berdasarkan jarak terdekat
+            calculatedNearbyItems.sort((item1, item2) -> {
+                // Untuk perbandingan, ekstrak angka jarak dari string
+                // Ini bisa jadi tricky jika format string jarak berubah,
+                // lebih baik menyimpan jarak dalam float/double di NearbyItem
+                // Namun, untuk sederhana, kita parse ulang
+                try {
+                    double dist1 = Double.parseDouble(item1.getDistance().replace(" Meter", "").replace(" KM", "").replace(",", "."));
+                    if (item1.getDistance().endsWith(" KM")) dist1 *= 1000;
+
+                    double dist2 = Double.parseDouble(item2.getDistance().replace(" Meter", "").replace(" KM", "").replace(",", "."));
+                    if (item2.getDistance().endsWith(" KM")) dist2 *= 1000;
+
+                    return Double.compare(dist1, dist2);
+                } catch (NumberFormatException e) {
+                    Log.e(TAG, "Error parsing distance for sorting: " + e.getMessage());
+                    return 0; // Gagal parsing, tidak ada perubahan urutan
+                }
+            });
+        }
+
+        runOnUiThread(() -> {
+            // Update nearbyAdapter dengan data yang sudah dihitung jaraknya dan diurutkan
+            nearbyAdapter.updateData(calculatedNearbyItems);
+            Log.d(TAG, "Nearby adapters updated with sorted distance data. Items: " + calculatedNearbyItems.size());
+        });
     }
 }
