@@ -37,6 +37,19 @@ dependencies {
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
+
+    // Dependensi Room Persistence Library
+    implementation(libs.room.runtime)
+    implementation(libs.room.common.jvm)
+    // Untuk Java, gunakan 'annotationProcessor'
+    annotationProcessor(libs.room.compiler)
+    // Room KTX untuk dukungan Coroutines (opsional, tapi bisa digunakan di Java untuk async ops dengan ExecutorService)
+    implementation(libs.room.ktx)
+
+    // Dependensi Glide
+    implementation(libs.glide)
+    annotationProcessor(libs.glide.compiler)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
