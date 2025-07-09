@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -12,8 +13,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="24dp"
         app:cardCornerRadius="12dp"
-        app:cardElevation="2dp"
-        xmlns:app="http://schemas.android.com/apk/res-auto">
+        app:cardElevation="2dp">
 
         <RelativeLayout
             android:layout_width="match_parent"
@@ -46,7 +46,7 @@
 
     </androidx.cardview.widget.CardView>
 
-    <!-- Recommendations Section -->
+    <!-- Nearby Section Title -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -56,79 +56,11 @@
         android:textColor="#1F2937"
         android:layout_marginBottom="16dp" />
 
-    <!-- Recommendations RecyclerView -->
-
-    <LinearLayout
+    <!-- NEARBY: GANTI DARI LinearLayout item tunggal MENJADI RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/fullNearbyRecyclerView"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="12dp">
+        android:layout_height="match_parent"
+        android:scrollbars="vertical" />
 
-        <!-- Destination Image -->
-        <ImageView
-            android:id="@+id/destinationImage"
-            android:layout_width="60dp"
-            android:layout_height="60dp"
-            android:scaleType="centerCrop"
-            android:background="@drawable/wisata_tangkuban"
-            android:layout_marginEnd="12dp" />
-
-        <!-- Content Container -->
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_gravity="center_vertical">
-
-            <!-- Destination Name -->
-            <TextView
-                android:id="@+id/destinationName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Gn. Tangkuban Perahu"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#1F2937"
-                android:layout_marginBottom="4dp" />
-
-            <!-- Location with Icon -->
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginBottom="8dp">
-
-                <ImageView
-                    android:layout_width="12dp"
-                    android:layout_height="12dp"
-                    android:src="@drawable/ic_location"
-                    android:layout_marginEnd="4dp" />
-
-                <TextView
-                    android:id="@+id/destinationLocation"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Lembang, Bandung"
-                    android:textSize="12sp"
-                    android:textColor="#9CA3AF" />
-
-            </LinearLayout>
-
-            <!-- More Details Link -->
-            <TextView
-                android:id="@+id/moreDetailsText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Selengkapnya >"
-                android:textSize="12sp"
-                android:textColor="#0891B2"
-                android:textStyle="bold" />
-
-        </LinearLayout>
-
-    </LinearLayout>
 </LinearLayout>
-
-

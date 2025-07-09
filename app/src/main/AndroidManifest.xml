@@ -29,6 +29,9 @@
         <activity android:name=".MainActivity" android:exported="false"/>
         <activity android:name=".TourismDetailActivity" android:exported="false"/>
 
+        <activity android:name=".AllRecommendationsActivity" android:exported="false" />
+        <activity android:name=".AllNearbyActivity" android:exported="false" />
+
     </application>
 
 </manifest>

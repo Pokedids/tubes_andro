@@ -1,11 +1,14 @@
-// MainActivity.java (Revisi)
+// MainActivity.java (Revisi untuk "Lihat Semua" Click Listener)
 package com.example.tubes_andro;
 
+import android.content.Intent; // Import Intent
 import android.os.Bundle;
 import android.util.Log;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.View; // Import View
 import android.widget.EditText;
+import android.widget.TextView; // Import TextView
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -27,6 +30,9 @@ public class MainActivity extends AppCompatActivity {
     private EditText searchEditText;
     private List<TourismPlace> allTourismPlaces;
 
+    private TextView seeAllRecommendationsText; // Deklarasi TextView "Lihat semua" Rekomendasi
+    private TextView seeAllNearbyText;           // Deklarasi TextView "Lihat semua" Dekat Lokasimu
+
     private static final String TAG = "MainActivityDebug";
 
     @Override
@@ -40,16 +46,18 @@ public class MainActivity extends AppCompatActivity {
         setupRecyclerViews();
         loadDataFromDatabase();
         setupSearch();
+        setupSeeAllButtons(); // Panggil metode baru untuk tombol "Lihat Semua"
     }
 
     private void initViews() {
         recommendationRecyclerView = findViewById(R.id.recommendationRecyclerView);
         nearbyRecyclerView = findViewById(R.id.nearbyRecyclerView);
         searchEditText = findViewById(R.id.searchEditText);
+        seeAllRecommendationsText = findViewById(R.id.seeAllRecommendationsText); // Pastikan ID ini ada di beranda.xml
+        seeAllNearbyText = findViewById(R.id.seeAllNearbyText);                   // Pastikan ID ini ada di beranda.xml
     }
 
     private void setupRecyclerViews() {
-        // PERHATIAN: Adapter sekarang menerima Context sebagai parameter pertama
         recommendationAdapter = new RecommendationAdapter(new ArrayList<RecommendationItem>(), MainActivity.this);
         nearbyAdapter = new NearbyAdapter(new ArrayList<NearbyItem>(), MainActivity.this);
 
@@ -97,16 +105,16 @@ public class MainActivity extends AppCompatActivity {
         if (allTourismPlaces != null && !allTourismPlaces.isEmpty()) {
             if (query.isEmpty()) {
                 for (TourismPlace place : allTourismPlaces) {
-                    filteredRecommendations.add(new RecommendationItem(place)); // Melewatkan objek TourismPlace
-                    filteredNearbyItems.add(new NearbyItem(place, "Jarak N/A")); // Melewatkan objek TourismPlace
+                    filteredRecommendations.add(new RecommendationItem(place));
+                    filteredNearbyItems.add(new NearbyItem(place, "Jarak N/A"));
                 }
             } else {
                 for (TourismPlace place : allTourismPlaces) {
                     if (place.getName().toLowerCase(Locale.getDefault()).contains(query) ||
                             place.getDescription().toLowerCase(Locale.getDefault()).contains(query) ||
                             place.getLocation().toLowerCase(Locale.getDefault()).contains(query)) {
-                        filteredRecommendations.add(new RecommendationItem(place)); // Melewatkan objek TourismPlace
-                        filteredNearbyItems.add(new NearbyItem(place, "Jarak N/A")); // Melewatkan objek TourismPlace
+                        filteredRecommendations.add(new RecommendationItem(place));
+                        filteredNearbyItems.add(new NearbyItem(place, "Jarak N/A"));
                     }
                 }
             }
@@ -120,5 +128,42 @@ public class MainActivity extends AppCompatActivity {
                 Log.d(TAG, "Adapters updated. Recommendation items: " + filteredRecommendations.size() + ", Nearby items: " + filteredNearbyItems.size());
             }
         });
+    }
+
+    // --- Metode baru untuk setup tombol "Lihat Semua" ---
+    private void setupSeeAllButtons() {
+        // Pastikan ID TextView "Lihat semua" ada di beranda.xml
+        // Jika belum ada, Anda perlu menambahkan android:id pada TextView "Lihat semua" di beranda.xml
+        // Contoh: android:id="@+id/seeAllRecommendationsText"
+        //         android:id="@+id/seeAllNearbyText"
+
+        // Untuk "Lihat semua" Rekomendasi
+        TextView seeAllRecommendations = findViewById(R.id.seeAllRecommendationsText);
+        if (seeAllRecommendations != null) {
+            seeAllRecommendations.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Intent intent = new Intent(MainActivity.this, AllRecommendationsActivity.class);
+                    startActivity(intent);
+                }
+            });
+        } else {
+            Log.e(TAG, "TextView with ID 'seeAllRecommendationsText' not found in beranda.xml");
+        }
+
+
+        // Untuk "Lihat semua" Dekat Lokasimu
+        TextView seeAllNearby = findViewById(R.id.seeAllNearbyText);
+        if (seeAllNearby != null) {
+            seeAllNearby.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Intent intent = new Intent(MainActivity.this, AllNearbyActivity.class);
+                    startActivity(intent);
+                }
+            });
+        } else {
+            Log.e(TAG, "TextView with ID 'seeAllNearbyText' not found in beranda.xml");
+        }
     }
 }
