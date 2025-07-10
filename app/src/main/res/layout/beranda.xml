@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F9FA">
+    android:background="#FAFAFA"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -11,13 +12,12 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Search Bar -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp">
+            app:cardCornerRadius="40dp"
+            app:cardElevation="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -32,8 +32,8 @@
                     android:layout_weight="1"
                     android:background="@null"
                     android:hint="Telusuri di sini"
-                    android:textColorHint="#9E9E9E"
-                    android:textSize="16sp" />
+                    android:textColorHint="#B2B2B2"
+                    android:textSize="14sp" />
 
                 <ImageView
                     android:layout_width="24dp"
@@ -45,13 +45,12 @@
 
         </androidx.cardview.widget.CardView>
 
-        <!-- Location Section -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="20dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp">
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -77,16 +76,17 @@
                         android:layout_height="wrap_content"
                         android:text="Lokasi kamu"
                         android:textColor="@color/blue_mineral"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                        android:textSize="14sp"
+                        android:fontFamily="@font/poppins"
+                        />
 
                     <TextView
                         android:id="@+id/currentLocationTextView"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Diputukur, Kota Bandung, Jawa ba..."
-                        android:textColor="#9E9E9E"
-                        android:textSize="14sp" />
+                        android:textColor="#B2B2B2"
+                        android:textSize="12sp" />
 
                 </LinearLayout>
 
@@ -94,83 +94,272 @@
 
         </androidx.cardview.widget.CardView>
 
-        <!-- Categories -->
-        <LinearLayout
+        <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            android:orientation="horizontal"
-            android:weightSum="3">
+            android:scrollbars="none"
+            android:layout_marginBottom="24dp">
 
             <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:orientation="vertical">
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal">
 
-                <ImageView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_marginBottom="8dp"
-                    android:src="@drawable/ic_mountain" />
-
-                <TextView
-                    android:layout_width="wrap_content"
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Gunung"
-                    android:textColor="#757575"
-                    android:textSize="14sp" />
+                    android:layout_marginEnd="17dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+                    <LinearLayout
+                        android:id="@+id/categoryRekreasiLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginEnd="12dp"
+                                android:background="@drawable/rekreasi"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_location1" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Rekreasi"
+                                android:textColor="#B2B2B2"
+                                android:fontFamily="@font/poppins"
+                                android:textSize="14sp">
+
+                            </TextView>
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="17dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+                    <LinearLayout
+                        android:id="@+id/categoryTamanLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginEnd="12dp"
+                                android:background="@drawable/taman"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_location1" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Taman"
+                                android:textColor="#B2B2B2"
+                                android:fontFamily="@font/poppins"
+                                android:textSize="14sp">
+
+                            </TextView>
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView><androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="17dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+                    <LinearLayout
+                        android:id="@+id/categoryKulinerLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginEnd="12dp"
+                                android:background="@drawable/kuliner"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_location1" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Kuliner"
+                                android:textColor="#B2B2B2"
+                                android:fontFamily="@font/poppins"
+                                android:textSize="14sp">
+
+                            </TextView>
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView><androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="17dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+                    <LinearLayout
+                        android:id="@+id/categoryPemandanganLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginEnd="12dp"
+                                android:background="@drawable/pemandangan"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_location1" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Pemandangan"
+                                android:textColor="#B2B2B2"
+                                android:fontFamily="@font/poppins"
+                                android:textSize="14sp">
+
+                            </TextView>
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="17dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+                    <LinearLayout
+                        android:id="@+id/categoryAgrowisataLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginEnd="12dp"
+                                android:background="@drawable/agrowisata"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_location1" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Agrowisata"
+                                android:textColor="#B2B2B2"
+                                android:fontFamily="@font/poppins"
+                                android:textSize="14sp">
+
+                            </TextView>
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="17dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+                    <LinearLayout
+                        android:id="@+id/categoryAlamLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginEnd="12dp"
+                                android:background="@drawable/pemandangan"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_location1" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Alam"
+                                android:textColor="#B2B2B2"
+                                android:fontFamily="@font/poppins"
+                                android:textSize="14sp">
+
+                            </TextView>
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="17dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+                    <LinearLayout
+                        android:id="@+id/categoryMuseumLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginEnd="12dp"
+                                android:background="@drawable/museum"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_location1" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Museum"
+                                android:textColor="#B2B2B2"
+                                android:fontFamily="@font/poppins"
+                                android:textSize="14sp">
+
+                            </TextView>
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="17dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+                    <LinearLayout
+                        android:id="@+id/categoryEdukasiLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginEnd="12dp"
+                                android:background="@drawable/edukasi"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_location1" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Edukasi"
+                                android:textColor="#B2B2B2"
+                                android:fontFamily="@font/poppins"
+                                android:textSize="14sp">
+                            </TextView>
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
 
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:orientation="vertical">
-
-                <ImageView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_marginBottom="8dp"
-                    android:src="@drawable/ic_camping" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Camping"
-                    android:textColor="#757575"
-                    android:textSize="14sp" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:orientation="vertical">
-
-                <ImageView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_marginBottom="8dp"
-                    android:src="@drawable/ic_gun" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Gun"
-                    android:textColor="#757575"
-                    android:textSize="14sp" />
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <!-- Recommendations Section -->
+        </HorizontalScrollView>
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -182,9 +371,10 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Rekomendasi"
-                android:textColor="#212121"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textColor="#2A2A2A"
+                android:textSize="20sp"
+                android:fontFamily="@font/poppins"
+                android:textFontWeight="600"/>
 
             <TextView
                 android:id="@+id/seeAllRecommendationsText"
@@ -202,7 +392,6 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp" />
 
-        <!-- Nearby Section -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -214,9 +403,10 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Dekat lokasimu"
-                android:textColor="#212121"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textColor="#2A2A2A"
+                android:textSize="20sp"
+                android:fontFamily="@font/poppins"
+                android:textFontWeight="600"/>
 
             <TextView
                 android:id="@+id/seeAllNearbyText"

@@ -1,4 +1,4 @@
-// AppDatabase.java (Revisi untuk parsing Jam Buka dan Harga Tiket)
+// AppDatabase.java (Revisi untuk parsing Kategori)
 package com.example.tubes_andro;
 
 import android.content.Context;
@@ -18,7 +18,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 // === PENTING: NAIKKAN VERSI DATABASE ===
-@Database(entities = {TourismPlace.class}, version = 3, exportSchema = false) // Ubah version dari 2 menjadi 3
+@Database(entities = {TourismPlace.class}, version = 4, exportSchema = false) // Ubah version dari 3 menjadi 4
 public abstract class AppDatabase extends RoomDatabase {
 
     public abstract TourismPlaceDao tourismPlaceDao();
@@ -91,8 +91,8 @@ public abstract class AppDatabase extends RoomDatabase {
             while ((line = reader.readLine()) != null) {
                 String[] tokens = line.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
 
-                // === PERUBAHAN DI SINI: Cek jumlah kolom menjadi 8 ===
-                if (tokens.length >= 8) {
+                // === PERUBAHAN DI SINI: Cek jumlah kolom menjadi 9 ===
+                if (tokens.length >= 9) {
                     try {
                         String name = tokens[0].trim().replace("\"", "");
                         String location = tokens[1].trim().replace("\"", "");
@@ -102,18 +102,19 @@ public abstract class AppDatabase extends RoomDatabase {
                         double latitude = Double.parseDouble(tokens[4].trim().replace("\"", "").replace(",", "."));
                         double longitude = Double.parseDouble(tokens[5].trim().replace("\"", "").replace(",", "."));
 
-                        String hours = tokens[6].trim().replace("\"", ""); // Ambil jam buka
-                        String price = tokens[7].trim().replace("\"", ""); // Ambil harga tiket
+                        String hours = tokens[6].trim().replace("\"", "");
+                        String price = tokens[7].trim().replace("\"", "");
+                        String category = tokens[8].trim().replace("\"", ""); // Ambil kategori
 
-                        // Panggil konstruktor baru dengan field hours dan price
+                        // Panggil konstruktor baru dengan field category
                         dao.insert(new TourismPlace(name, location, description, imageUrl,
-                                latitude, longitude, hours, price));
+                                latitude, longitude, hours, price, category));
                         insertedCount++;
                     } catch (NumberFormatException e) {
                         Log.e(TAG, "Error parsing number (latitude/longitude) in CSV. Line: " + line + ". Error: " + e.getMessage());
                     }
                 } else {
-                    Log.w(TAG, "Skipping malformed CSV line (less than 8 columns): " + line); // Pesan warning baru
+                    Log.w(TAG, "Skipping malformed CSV line (less than 9 columns): " + line); // Pesan warning baru
                 }
             }
             reader.close();

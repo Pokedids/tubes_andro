@@ -5,6 +5,14 @@
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
         <item name="android:fontFamily">@font/poppins</item>
         <item name="fontFamily">@font/poppins</item>
+
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="Theme.Splash" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/blue_mineral</item>
+        <item name="android:statusBarColor">@color/blue_mineral</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <style name="Theme.Tubes_andro" parent="Base.Theme.Tubes_andro" />

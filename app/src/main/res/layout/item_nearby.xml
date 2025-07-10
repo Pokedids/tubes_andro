@@ -7,27 +7,37 @@
     android:layout_marginTop="4dp"
     android:layout_marginStart="4dp"
     android:layout_marginEnd="4dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="4dp">
+    app:cardCornerRadius="18dp"
+    app:cardElevation="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- GAMBAR UTAMA -->
-        <ImageView
-            android:id="@+id/imageView"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="180dp"
-            android:scaleType="centerCrop"
-            android:src="@drawable/gambar5" />
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="10dp">
+
+            <!-- GAMBAR UTAMA -->
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imageView"
+                android:layout_width="match_parent"
+                android:layout_height="162dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/gambar5"
+                app:shapeAppearanceOverlay="@style/RoundedImageView"/>
+        </LinearLayout>
+
+
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="10dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -40,17 +50,18 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textColor="#212121"
+                    android:textColor="#2A2A2A"
                     android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:fontFamily="@font/poppins"
+                    android:textFontWeight="500"/>
 
                 <TextView
                     android:id="@+id/distanceTextView"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="@color/blue_mineral"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:textSize="12sp"
+                    android:fontFamily="@font/poppins" />
 
             </LinearLayout>
 
@@ -71,8 +82,9 @@
                     android:id="@+id/locationTextView"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="#757575"
-                    android:textSize="14sp" />
+                    android:textColor="#A6A6A6"
+                    android:fontFamily="@font/poppins"
+                    android:textSize="12sp" />
 
             </LinearLayout>
 
@@ -80,8 +92,9 @@
                 android:id="@+id/descriptionTextView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="#757575"
-                android:textSize="14sp" />
+                android:textColor="#A6A6A6"
+                android:textSize="12sp"
+                android:fontFamily="@font/poppins"/>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -89,7 +102,7 @@
                 android:layout_marginTop="4dp"
                 android:text="Read more"
                 android:textColor="@color/blue_mineral"
-                android:textSize="14sp" />
+                android:textSize="12sp" />
 
         </LinearLayout>
 

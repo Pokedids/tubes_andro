@@ -1,4 +1,4 @@
-// NearbyAdapter.java (Revisi Final untuk Menyelaraskan ID View)
+// NearbyAdapter.java (Revisi untuk Pemangkasan Nama Tempat Wisata)
 package com.example.tubes_andro;
 
 import android.content.Context;
@@ -27,6 +27,7 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
         this.items = items;
         this.context = context;
         this.layoutResId = layoutResId;
+        Log.d(TAG, "NearbyAdapter initialized with layoutResId: " + context.getResources().getResourceEntryName(layoutResId));
     }
 
     public void updateData(List<NearbyItem> newData) {
@@ -44,7 +45,8 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(layoutResId, parent, false);
-        return new ViewHolder(view);
+        Log.d(TAG, "onCreateViewHolder: Inflating layout " + context.getResources().getResourceEntryName(layoutResId));
+        return new ViewHolder(view, context.getResources().getResourceEntryName(layoutResId));
     }
 
     @Override
@@ -57,34 +59,98 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
                 ", Distance: " + item.getDistance() +
                 ", Image URL: " + item.getImageUrl());
 
-        // Mengisi data ke View dengan pengecekan null untuk kompatibilitas layout
+        // === PERUBAHAN DI SINI: Logika Pemangkasan Nama Tempat Wisata ===
+        String fullPlaceName = item.getTitle(); // Ambil nama tempat wisata asli
+        String displayPlaceName;
+        if (fullPlaceName != null && !fullPlaceName.isEmpty()) {
+            String[] words = fullPlaceName.split("\\s+");
+            StringBuilder truncatedName = new StringBuilder();
+            int wordLimit = 3; // Batas 3 kata untuk nama tempat wisata
+
+            for (int i = 0; i < Math.min(words.length, wordLimit); i++) {
+                truncatedName.append(words[i]).append(" ");
+            }
+            displayPlaceName = truncatedName.toString().trim();
+
+            if (words.length > wordLimit) {
+                displayPlaceName += "...";
+            }
+        } else {
+            displayPlaceName = "";
+        }
+
         if (holder.titleTextView != null) { // Untuk item_nearby.xml
-            holder.titleTextView.setText(item.getTitle());
+            holder.titleTextView.setText(fullPlaceName); // Nama di beranda tetap penuh
         } else if (holder.destinationName != null) { // Untuk item_nearby_full_list_place.xml
-            holder.destinationName.setText(item.getTitle());
+            holder.destinationName.setText(displayPlaceName); // Nama di "Lihat Semua" dipangkas
+        }
+        // === AKHIR PERUBAHAN PEMANGKASAN NAMA TEMPAT WISATA ===
+
+
+        // Pengaturan Lokasi
+        String fullLocationName = item.getLocation();
+        String displayLocationName;
+        if (layoutResId == R.layout.item_nearby) {
+            displayLocationName = fullLocationName;
+        } else {
+            if (fullLocationName != null && !fullLocationName.isEmpty()) {
+                String[] words = fullLocationName.split("\\s+");
+                StringBuilder truncatedLocation = new StringBuilder();
+                int wordLimit = 3;
+                for (int i = 0; i < Math.min(words.length, wordLimit); i++) {
+                    truncatedLocation.append(words[i]).append(" ");
+                }
+                displayLocationName = truncatedLocation.toString().trim();
+                if (words.length > wordLimit) {
+                    displayLocationName += "...";
+                }
+            } else {
+                displayLocationName = "";
+            }
         }
 
-        if (holder.locationTextView != null) { // Untuk item_nearby.xml
-            holder.locationTextView.setText(item.getLocation());
-        } else if (holder.destinationLocation != null) { // Untuk item_nearby_full_list_place.xml
-            holder.destinationLocation.setText(item.getLocation());
+        if (holder.locationTextView != null) {
+            holder.locationTextView.setText(displayLocationName);
+        } else if (holder.destinationLocation != null) {
+            holder.destinationLocation.setText(displayLocationName);
         }
 
-        if (holder.distanceTextView != null) { // Untuk item_nearby.xml
+
+        // Pengaturan Jarak
+        if (holder.distanceTextView != null) {
             holder.distanceTextView.setText(item.getDistance());
-        } else if (holder.distanceText != null) { // Untuk item_nearby_full_list_place.xml
+        } else if (holder.distanceText != null) {
             holder.distanceText.setText(item.getDistance());
+        } else {
+            Log.e(TAG, "ERROR: Neither distanceTextView nor distanceText found in layout " + holder.layoutName);
         }
 
-        if (holder.descriptionTextView != null) { // Hanya ada di item_nearby.xml
-            holder.descriptionTextView.setText(item.getDescription());
+        // Pengaturan Deskripsi (untuk item_nearby.xml)
+        if (holder.descriptionTextView != null) {
+            String fullDescription = item.getDescription();
+            if (fullDescription != null && !fullDescription.isEmpty()) {
+                String[] words = fullDescription.split("\\s+");
+                StringBuilder truncatedDescription = new StringBuilder();
+                int wordLimit = 10;
+                for (int i = 0; i < Math.min(words.length, wordLimit); i++) {
+                    truncatedDescription.append(words[i]).append(" ");
+                }
+                String finalDescription = truncatedDescription.toString().trim();
+                if (words.length > wordLimit) {
+                    finalDescription += "...";
+                }
+                holder.descriptionTextView.setText(finalDescription);
+            } else {
+                holder.descriptionTextView.setText("");
+            }
         }
 
-        // Untuk ImageView
+
+        // Mengisi Gambar
         ImageView targetImageView = null;
-        if (holder.imageView != null) { // Untuk item_nearby.xml
+        if (holder.imageView != null) {
             targetImageView = holder.imageView;
-        } else if (holder.destinationImage != null) { // Untuk item_nearby_full_list_place.xml
+        } else if (holder.destinationImage != null) {
             targetImageView = holder.destinationImage;
         }
 
@@ -95,7 +161,7 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
                     .error(R.drawable.error)
                     .into(targetImageView);
         } else {
-            Log.e(TAG, "ImageView not found for item: " + item.getTitle());
+            Log.e(TAG, "ImageView not found for item: " + item.getTitle() + " in layout " + holder.layoutName);
         }
 
 
@@ -108,7 +174,7 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
             }
         });
 
-        if (holder.moreDetailsText != null) { // Hanya ada di item_nearby_full_list_place.xml
+        if (holder.moreDetailsText != null) {
             holder.moreDetailsText.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -124,36 +190,47 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        // Deklarasi semua ID yang mungkin ada di kedua layout
-        // ID dari item_nearby_full_list_place.xml
+        // Deklarasi ID dari item_nearby_full_list_place.xml
         ImageView destinationImage;
         TextView destinationName;
         TextView destinationLocation;
         TextView distanceText;
         TextView moreDetailsText;
 
-        // ID dari item_nearby.xml
-        ImageView imageView; // Menggunakan imageView sesuai item_nearby.xml
-        TextView titleTextView; // Menggunakan titleTextView sesuai item_nearby.xml
-        TextView locationTextView; // Menggunakan locationTextView sesuai item_nearby.xml
-        TextView distanceTextView; // Menggunakan distanceTextView sesuai item_nearby.xml
-        TextView descriptionTextView; // Menggunakan descriptionTextView sesuai item_nearby.xml
+        // Deklarasi ID dari item_nearby.xml
+        ImageView imageView;
+        TextView titleTextView;
+        TextView locationTextView;
+        TextView distanceTextView;
+        TextView descriptionTextView;
 
+        String layoutName;
 
-        ViewHolder(View itemView) {
+        ViewHolder(View itemView, String layoutName) {
             super(itemView);
-            // Inisialisasi semua ID dengan pengecekan null karena tidak semua akan ada di setiap layout
-            destinationImage = itemView.findViewById(R.id.destinationImage);
-            destinationName = itemView.findViewById(R.id.destinationName);
-            destinationLocation = itemView.findViewById(R.id.destinationLocation);
-            distanceText = itemView.findViewById(R.id.distanceText);
-            moreDetailsText = itemView.findViewById(R.id.moreDetailsText);
+            this.layoutName = layoutName;
 
-            imageView = itemView.findViewById(R.id.imageView);
-            titleTextView = itemView.findViewById(R.id.titleTextView);
-            locationTextView = itemView.findViewById(R.id.locationTextView);
-            distanceTextView = itemView.findViewById(R.id.distanceTextView);
-            descriptionTextView = itemView.findViewById(R.id.descriptionTextView);
+            imageView = findViewByIdAndLog(itemView, R.id.imageView, "imageView");
+            titleTextView = findViewByIdAndLog(itemView, R.id.titleTextView, "titleTextView");
+            locationTextView = findViewByIdAndLog(itemView, R.id.locationTextView, "locationTextView");
+            distanceTextView = findViewByIdAndLog(itemView, R.id.distanceTextView, "distanceTextView");
+            descriptionTextView = findViewByIdAndLog(itemView, R.id.descriptionTextView, "descriptionTextView");
+
+            destinationImage = findViewByIdAndLog(itemView, R.id.destinationImage, "destinationImage");
+            destinationName = findViewByIdAndLog(itemView, R.id.destinationName, "destinationName");
+            destinationLocation = findViewByIdAndLog(itemView, R.id.destinationLocation, "destinationLocation");
+            distanceText = findViewByIdAndLog(itemView, R.id.distanceText, "distanceText");
+            moreDetailsText = findViewByIdAndLog(itemView, R.id.moreDetailsText, "moreDetailsText");
+        }
+
+        private <T extends View> T findViewByIdAndLog(View parentView, int id, String idName) {
+            T view = parentView.findViewById(id);
+            if (view == null) {
+                Log.e(TAG, "ViewHolder: " + idName + " (ID: " + parentView.getContext().getResources().getResourceEntryName(id) + ") NOT FOUND in layout " + layoutName);
+            } else {
+                Log.d(TAG, "ViewHolder: " + idName + " (ID: " + parentView.getContext().getResources().getResourceEntryName(id) + ") FOUND in layout " + layoutName);
+            }
+            return view;
         }
     }
 }

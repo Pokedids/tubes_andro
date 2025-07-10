@@ -1,4 +1,4 @@
-// TourismPlace.java (Revisi untuk Jam Buka dan Harga Tiket)
+// TourismPlace.java (Revisi untuk Kategori)
 package com.example.tubes_andro;
 
 import androidx.room.Entity;
@@ -17,20 +17,22 @@ public class TourismPlace implements Serializable {
     public String imageUrl;
     public double latitude;
     public double longitude;
-    public String hours;    // Tambahkan field ini
-    public String price;    // Tambahkan field ini
+    public String hours;
+    public String price;
+    public String category; // Tambahkan field ini
 
-    // Konstruktor baru yang menyertakan hours dan price
+    // Konstruktor baru yang menyertakan kategori
     public TourismPlace(String name, String location, String description, String imageUrl,
-                        double latitude, double longitude, String hours, String price) { // Parameter baru
+                        double latitude, double longitude, String hours, String price, String category) { // Parameter baru
         this.name = name;
         this.location = location;
         this.description = description;
         this.imageUrl = imageUrl;
         this.latitude = latitude;
         this.longitude = longitude;
-        this.hours = hours; // Inisialisasi field baru
-        this.price = price; // Inisialisasi field baru
+        this.hours = hours;
+        this.price = price;
+        this.category = category; // Inisialisasi field baru
     }
 
     public int getId() { return id; }
@@ -40,6 +42,7 @@ public class TourismPlace implements Serializable {
     public String getImageUrl() { return imageUrl; }
     public double getLatitude() { return latitude; }
     public double getLongitude() { return longitude; }
-    public String getHours() { return hours; } // Getter untuk field baru
-    public String getPrice() { return price; } // Getter untuk field baru
+    public String getHours() { return hours; }
+    public String getPrice() { return price; }
+    public String getCategory() { return category; } // Getter untuk field baru
 }

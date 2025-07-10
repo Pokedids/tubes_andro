@@ -2,32 +2,38 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="horizontal"
-    android:padding="12dp"
+    android:padding="8dp"
     android:background="@drawable/card_background"
     android:layout_marginBottom="8dp"
-    android:elevation="2dp"> <ImageView
+    android:elevation="2dp">
+
+    <com.google.android.material.imageview.ShapeableImageView
     android:id="@+id/destinationImage"
-    android:layout_width="60dp"
-    android:layout_height="60dp"
+    android:layout_width="94dp"
+    android:layout_height="match_parent"
     android:scaleType="centerCrop"
-    android:background="@drawable/error" android:layout_marginEnd="12dp" />
+    android:background="@drawable/gambar4"
+    android:layout_marginEnd="12dp"
+    app:shapeAppearanceOverlay="@style/RoundedImageView"/>
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:layout_gravity="center_vertical">
+        android:layout_gravity="center_vertical"
+        >
 
         <TextView
             android:id="@+id/destinationName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Nama Tujuan Wisata"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#1F2937"
+            android:textSize="14sp"
+            android:fontFamily="@font/poppins"
+            android:textColor="#2A2A2A"
             android:layout_marginBottom="4dp" />
 
         <LinearLayout
@@ -49,7 +55,8 @@
                 android:layout_height="wrap_content"
                 android:text="Lokasi Tujuan"
                 android:textSize="12sp"
-                android:textColor="#9CA3AF" />
+                android:fontFamily="@font/poppins"
+                android:textColor="#A6A6A6" />
 
         </LinearLayout>
 
@@ -59,8 +66,8 @@
             android:layout_height="wrap_content"
             android:text="Selengkapnya >"
             android:textSize="12sp"
-            android:textColor="#0891B2"
-            android:textStyle="bold" />
+            android:textColor="@color/blue_mineral"
+            android:fontFamily="@font/poppins" />
 
     </LinearLayout>
 

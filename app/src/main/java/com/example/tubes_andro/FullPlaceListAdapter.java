@@ -1,9 +1,9 @@
-// FullPlaceListAdapter.java
+// FullPlaceListAdapter.java (Revisi untuk Pemangkasan Nama Tempat Wisata)
 package com.example.tubes_andro;
 
 import android.content.Context;
 import android.content.Intent;
-import android.util.Log; // Untuk debugging
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,7 +17,7 @@ import java.util.List;
 
 public class FullPlaceListAdapter extends RecyclerView.Adapter<FullPlaceListAdapter.ViewHolder> {
 
-    private List<TourismPlace> items; // Adapter ini langsung menerima List<TourismPlace>
+    private List<TourismPlace> items;
     private Context context;
     private static final String TAG = "FullListAdapterDebug";
 
@@ -26,7 +26,6 @@ public class FullPlaceListAdapter extends RecyclerView.Adapter<FullPlaceListAdap
         this.context = context;
     }
 
-    // Metode untuk memperbarui data
     public void updateData(List<TourismPlace> newData) {
         if (this.items == null) {
             this.items = new ArrayList<>();
@@ -40,7 +39,6 @@ public class FullPlaceListAdapter extends RecyclerView.Adapter<FullPlaceListAdap
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        // Menggunakan layout item_full_list_place yang baru
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_full_list_place, parent, false);
         return new ViewHolder(view);
@@ -48,41 +46,79 @@ public class FullPlaceListAdapter extends RecyclerView.Adapter<FullPlaceListAdap
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        TourismPlace item = items.get(position); // Mengambil objek TourismPlace
+        TourismPlace item = items.get(position);
 
         Log.d(TAG, "onBindViewHolder called for position: " + position +
                 ", Name: " + item.getName() +
                 ", Location: " + item.getLocation() +
                 ", Image URL: " + item.getImageUrl());
 
-        holder.destinationName.setText(item.getName());
-        holder.destinationLocation.setText(item.getLocation());
+        // === PERUBAHAN DI SINI: Logika Pemangkasan Nama Tempat Wisata ===
+        String fullPlaceName = item.getName(); // Ambil nama tempat wisata asli
+        String displayPlaceName;
+        if (fullPlaceName != null && !fullPlaceName.isEmpty()) {
+            String[] words = fullPlaceName.split("\\s+");
+            StringBuilder truncatedName = new StringBuilder();
+            int wordLimit = 3; // Batas 3 kata untuk nama tempat wisata
 
-        // Memuat gambar dengan Glide
+            for (int i = 0; i < Math.min(words.length, wordLimit); i++) {
+                truncatedName.append(words[i]).append(" ");
+            }
+            displayPlaceName = truncatedName.toString().trim();
+
+            if (words.length > wordLimit) {
+                displayPlaceName += "...";
+            }
+        } else {
+            displayPlaceName = "";
+        }
+        holder.destinationName.setText(displayPlaceName); // Set nama yang sudah dipangkas
+        // === AKHIR PERUBAHAN PEMANGKASAN NAMA TEMPAT WISATA ===
+
+
+        // Logika Pemangkasan Nama Lokasi (sama seperti di NearbyAdapter)
+        String fullLocationName = item.getLocation();
+        String displayLocationName;
+        if (fullLocationName != null && !fullLocationName.isEmpty()) {
+            String[] words = fullLocationName.split("\\s+");
+            StringBuilder truncatedLocation = new StringBuilder();
+            int wordLimit = 3; // Batas 3 kata untuk lokasi
+            for (int i = 0; i < Math.min(words.length, wordLimit); i++) {
+                truncatedLocation.append(words[i]).append(" ");
+            }
+            displayLocationName = truncatedLocation.toString().trim();
+            if (words.length > wordLimit) {
+                displayLocationName += "...";
+            }
+        } else {
+            displayLocationName = "";
+        }
+        holder.destinationLocation.setText(displayLocationName);
+
+
         Glide.with(holder.destinationImage.getContext())
                 .load(item.getImageUrl())
                 .placeholder(R.drawable.error)
                 .error(R.drawable.error)
                 .into(holder.destinationImage);
 
-        // Menambahkan OnClickListener untuk keseluruhan item
         holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(context, TourismDetailActivity.class);
-                intent.putExtra(TourismDetailActivity.EXTRA_TOURISM_PLACE, item); // Mengirim objek TourismPlace
+                intent.putExtra(TourismDetailActivity.EXTRA_TOURISM_PLACE, item);
                 context.startActivity(intent);
             }
         });
 
-        // Opsional: Menambahkan OnClickListener untuk teks "Selengkapnya >" jika Anda ingin fungsionalitas terpisah
-        holder.moreDetailsText.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // Bisa juga langsung Intent ke detail
-                holder.itemView.performClick(); // Memanggil onClick dari itemView
-            }
-        });
+        if (holder.moreDetailsText != null) {
+            holder.moreDetailsText.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    holder.itemView.performClick();
+                }
+            });
+        }
     }
 
     @Override
@@ -92,9 +128,9 @@ public class FullPlaceListAdapter extends RecyclerView.Adapter<FullPlaceListAdap
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         ImageView destinationImage;
-        TextView destinationName;
-        TextView destinationLocation;
-        TextView moreDetailsText; // Referensi ke TextView "Selengkapnya >"
+        TextView destinationName; // Ini yang akan kita pangkas
+        TextView destinationLocation; // Ini yang akan kita pangkas
+        TextView moreDetailsText;
 
         ViewHolder(View itemView) {
             super(itemView);
