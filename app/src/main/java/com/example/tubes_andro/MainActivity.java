@@ -2,7 +2,7 @@ package com.example.tubes_andro;
 
 import android.Manifest;
 import android.app.Activity;
-import android.content.Context; // Import ini
+import android.content.Context;
 import android.content.Intent;
 import android.content.IntentSender;
 import android.content.pm.PackageManager;
@@ -13,14 +13,14 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
-import android.view.KeyEvent; // Import ini
+import android.view.KeyEvent;
 import android.view.View;
-import android.view.inputmethod.EditorInfo; // Import ini
-import android.view.inputmethod.InputMethodManager; // Import ini
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.ImageView; // Import ini
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -32,17 +32,16 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import com.google.android.gms.common.api.ResolvableApiException;
 import com.google.android.gms.location.FusedLocationProviderClient;
-import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.LocationSettingsResponse;
 import com.google.android.gms.location.SettingsClient;
-import com.google.android.gms.common.api.ResolvableApiException;
-import com.google.android.gms.location.LocationSettingsStatusCodes;
 import com.google.android.gms.tasks.OnSuccessListener;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -59,7 +58,7 @@ public class MainActivity extends AppCompatActivity {
     private NearbyAdapter nearbyAdapter;
 
     private EditText searchEditText;
-    private ImageView searchIconImageView; // Deklarasi ImageView ikon pencarian
+    private ImageView searchIconImageView;
     private List<TourismPlace> allTourismPlaces;
 
     private TextView seeAllRecommendationsText;
@@ -84,7 +83,7 @@ public class MainActivity extends AppCompatActivity {
 
     private SwipeRefreshLayout swipeRefreshLayout;
 
-    private FloatingActionButton bookmarkFab; // Deklarasi FAB
+    private FloatingActionButton bookmarkFab;
 
     private static final String TAG = "MainActivityDebug";
 
@@ -97,20 +96,30 @@ public class MainActivity extends AppCompatActivity {
 
         initViews();
         setupRecyclerViews();
-        setupSearch(); // Panggil metode setupSearch
+        setupSearch();
         setupSeeAllButtons();
         setupCategoryFilters();
-        setupSwipeRefresh();
+        setupSwipeRefresh(); // Panggil metode ini
+        setupBookmarkFab(); // Panggil metode ini
 
+        // Inisialisasi FusedLocationProviderClient
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
         Log.d(TAG, "fusedLocationClient initialized in onCreate.");
 
-        bookmarkFab = findViewById(R.id.bookmarkFab); // Inisialisasi FAB di initViews() juga bisa
-        // Panggil setupFab di sini atau di initViews()
-        setupBookmarkFab();
+        // Permintaan lokasi awal akan dipicu di onResume atau setelah permission
+        // Jangan panggil requestLocationPermissions(); di sini untuk menghindari double call
+        // karena swipeRefreshLayout.setRefreshing(true); di setupSwipeRefresh() akan memicunya.
+    }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Log.d(TAG, "onResume called. Requesting location and reloading data...");
+        // Memastikan data dimuat/diperbarui setiap kali MainActivity kembali ke foreground
+        // Ini juga akan memicu indikator refresh
         requestLocationPermissions();
     }
+
 
     private void initViews() {
         swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
@@ -118,7 +127,7 @@ public class MainActivity extends AppCompatActivity {
         recommendationRecyclerView = findViewById(R.id.recommendationRecyclerView);
         nearbyRecyclerView = findViewById(R.id.nearbyRecyclerView);
         searchEditText = findViewById(R.id.searchEditText);
-        searchIconImageView = findViewById(R.id.searchIconImageView); // Inisialisasi ImageView ikon pencarian
+        searchIconImageView = findViewById(R.id.searchIconImageView);
         seeAllRecommendationsText = findViewById(R.id.seeAllRecommendationsText);
         seeAllNearbyText = findViewById(R.id.seeAllNearbyText);
         currentLocationTextView = findViewById(R.id.currentLocationTextView);
@@ -135,30 +144,14 @@ public class MainActivity extends AppCompatActivity {
         bookmarkFab = findViewById(R.id.bookmarkFab);
     }
 
-    // --- Metode baru untuk setup FAB Bookmark ---
-    private void setupBookmarkFab() {
-        if (bookmarkFab != null) {
-            bookmarkFab.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    Intent intent = new Intent(MainActivity.this, BookmarksActivity.class);
-                    startActivity(intent);
-                }
-            });
-        } else {
-            Log.e(TAG, "FloatingActionButton with ID 'bookmarkFab' not found in beranda.xml");
-        }
-    }
-
     private void setupRecyclerViews() {
         recommendationAdapter = new RecommendationAdapter(new ArrayList<RecommendationItem>(), MainActivity.this);
-        nearbyAdapter = new NearbyAdapter(new ArrayList<NearbyItem>(), MainActivity.this, R.layout.item_nearby);
-
         recommendationRecyclerView.setLayoutManager(
                 new LinearLayoutManager(MainActivity.this, LinearLayoutManager.HORIZONTAL, false)
         );
         recommendationRecyclerView.setAdapter(recommendationAdapter);
 
+        nearbyAdapter = new NearbyAdapter(new ArrayList<NearbyItem>(), MainActivity.this, R.layout.item_nearby);
         nearbyRecyclerView.setLayoutManager(new LinearLayoutManager(MainActivity.this));
         nearbyRecyclerView.setAdapter(nearbyAdapter);
 
@@ -193,46 +186,36 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    // --- Ubah metode setupSearch ---
     private void setupSearch() {
-        // HAPUS addTextChangedListener (untuk live search)
-
-        // Listener untuk tombol "Enter" di keyboard (akan jadi ikon search)
         searchEditText.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             @Override
             public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
                 if (actionId == EditorInfo.IME_ACTION_SEARCH ||
                         (event != null && event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_ENTER)) {
-                    // Sembunyikan keyboard
                     InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
                     if (imm != null) {
                         imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
                     }
-                    // Picu pencarian
                     filterData(searchEditText.getText().toString().toLowerCase(Locale.getDefault()), currentCategoryFilter);
-                    return true; // Menandakan event sudah ditangani
+                    return true;
                 }
-                return false; // Menandakan event tidak ditangani
+                return false;
             }
         });
 
-        // Listener untuk ikon pencarian (di samping EditText)
         if (searchIconImageView != null) {
             searchIconImageView.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    // Sembunyikan keyboard (jika masih terlihat)
                     InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
                     if (imm != null) {
                         imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
                     }
-                    // Picu pencarian
                     filterData(searchEditText.getText().toString().toLowerCase(Locale.getDefault()), currentCategoryFilter);
                 }
             });
         }
     }
-
 
     private void setupCategoryFilters() {
         setupCategoryClickListener(categoryRekreasiLayout, "Rekreasi");
@@ -354,6 +337,20 @@ public class MainActivity extends AppCompatActivity {
             });
         } else {
             Log.e(TAG, "TextView with ID 'seeAllNearbyText' not found in beranda.xml");
+        }
+    }
+
+    private void setupBookmarkFab() {
+        if (bookmarkFab != null) {
+            bookmarkFab.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Intent intent = new Intent(MainActivity.this, BookmarksActivity.class);
+                    startActivity(intent);
+                }
+            });
+        } else {
+            Log.e(TAG, "FloatingActionButton with ID 'bookmarkFab' not found in beranda.xml");
         }
     }
 
