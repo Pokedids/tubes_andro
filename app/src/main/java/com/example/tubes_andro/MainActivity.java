@@ -1,4 +1,4 @@
-// MainActivity.java (Revisi Final untuk Filter Kategori)
+// MainActivity.java (KODE LENGKAP)
 package com.example.tubes_andro;
 
 import android.Manifest;
@@ -23,6 +23,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
@@ -59,11 +60,15 @@ public class MainActivity extends AppCompatActivity {
     private LinearLayout categoryMuseumLayout;
     private LinearLayout categoryEdukasiLayout;
 
-    private String currentCategoryFilter = ""; // Menyimpan kategori yang sedang aktif
+    private String currentCategoryFilter = "";
 
+    // Untuk Lokasi
     private FusedLocationProviderClient fusedLocationClient;
     private static final int LOCATION_PERMISSION_REQUEST_CODE = 1001;
     private Location userCurrentLocation;
+
+    // Untuk SwipeRefreshLayout
+    private SwipeRefreshLayout swipeRefreshLayout;
 
     private static final String TAG = "MainActivityDebug";
 
@@ -76,16 +81,22 @@ public class MainActivity extends AppCompatActivity {
 
         initViews();
         setupRecyclerViews();
-        loadDataFromDatabase();
         setupSearch();
         setupSeeAllButtons();
-        setupCategoryFilters(); // Panggil metode ini
+        setupCategoryFilters();
+        setupSwipeRefresh(); // Panggil metode ini
 
+        // Inisialisasi FusedLocationProviderClient
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+        Log.d(TAG, "fusedLocationClient initialized in onCreate.");
+
+        // Memulai proses mendapatkan lokasi dan kemudian data dimuat
         requestLocationPermissions();
     }
 
     private void initViews() {
+        swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
+
         recommendationRecyclerView = findViewById(R.id.recommendationRecyclerView);
         nearbyRecyclerView = findViewById(R.id.nearbyRecyclerView);
         searchEditText = findViewById(R.id.searchEditText);
@@ -105,31 +116,55 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupRecyclerViews() {
+        // Inisialisasi RecommendationAdapter
         recommendationAdapter = new RecommendationAdapter(new ArrayList<RecommendationItem>(), MainActivity.this);
-        nearbyAdapter = new NearbyAdapter(new ArrayList<NearbyItem>(), MainActivity.this, R.layout.item_nearby);
-
         recommendationRecyclerView.setLayoutManager(
                 new LinearLayoutManager(MainActivity.this, LinearLayoutManager.HORIZONTAL, false)
         );
         recommendationRecyclerView.setAdapter(recommendationAdapter);
 
+        // Inisialisasi NearbyAdapter dengan item_nearby.xml
+        nearbyAdapter = new NearbyAdapter(new ArrayList<NearbyItem>(), MainActivity.this, R.layout.item_nearby);
         nearbyRecyclerView.setLayoutManager(new LinearLayoutManager(MainActivity.this));
         nearbyRecyclerView.setAdapter(nearbyAdapter);
 
         Log.d(TAG, "RecyclerViews and Adapters initialized.");
     }
 
-    private void loadDataFromDatabase() {
+    // Metode untuk memuat data dari database
+    private void loadDataFromDatabase(boolean isRefreshTriggeredByPull) {
+        // Jika ini adalah refresh penuh (dari pull-to-refresh), reset filter pencarian dan kategori
+        if (isRefreshTriggeredByPull) {
+            searchEditText.setText("");
+            currentCategoryFilter = "";
+        }
+
+        // Tampilkan indikator refresh jika belum aktif atau jika dipicu oleh pull-to-refresh
+        if (!swipeRefreshLayout.isRefreshing()) {
+            swipeRefreshLayout.setRefreshing(true);
+        }
+
         AppDatabase.databaseWriteExecutor.execute(() -> {
             List<TourismPlace> placesFromDb = tourismPlaceDao.getAllTourismPlaces();
             allTourismPlaces = new ArrayList<>(placesFromDb);
             Log.d(TAG, "Data loaded from DB. Total places: " + allTourismPlaces.size());
 
-            // Panggil filterData dengan query dan kategori kosong di awal
-            filterData("", "");
+            runOnUiThread(() -> {
+                // Perbarui data di UI
+                filterData(searchEditText.getText().toString().toLowerCase(Locale.getDefault()), currentCategoryFilter);
+
+                // Sembunyikan indikator refresh setelah data dimuat
+                if (swipeRefreshLayout.isRefreshing()) {
+                    swipeRefreshLayout.setRefreshing(false);
+                }
+                if (isRefreshTriggeredByPull) {
+                    Toast.makeText(MainActivity.this, "Data diperbarui!", Toast.LENGTH_SHORT).show();
+                }
+            });
         });
     }
 
+    // Metode untuk setup search bar
     private void setupSearch() {
         searchEditText.addTextChangedListener(new TextWatcher() {
             @Override
@@ -146,8 +181,8 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    // Metode untuk setup filter kategori
     private void setupCategoryFilters() {
-        // Helper untuk mengatur listener
         setupCategoryClickListener(categoryRekreasiLayout, "Rekreasi");
         setupCategoryClickListener(categoryTamanLayout, "Taman");
         setupCategoryClickListener(categoryKulinerLayout, "Kuliner");
@@ -156,13 +191,9 @@ public class MainActivity extends AppCompatActivity {
         setupCategoryClickListener(categoryAlamLayout, "Alam");
         setupCategoryClickListener(categoryMuseumLayout, "Museum");
         setupCategoryClickListener(categoryEdukasiLayout, "Edukasi");
-
-        // Opsional: Tambahkan cara untuk menghapus filter (misalnya, klik dua kali atau tombol reset)
-        // Untuk saat ini, jika Anda ingin menghapus filter, Anda bisa mengosongkan searchEditText
-        // atau menambahkan tombol "Hapus Filter" terpisah.
     }
 
-    // Metode helper untuk menghindari pengulangan kode
+    // Metode helper untuk mengatur click listener kategori
     private void setupCategoryClickListener(LinearLayout layout, String categoryName) {
         if (layout != null) {
             layout.setOnClickListener(new View.OnClickListener() {
@@ -183,7 +214,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-
+    // Metode untuk memfilter data (digunakan oleh search dan kategori)
     private void filterData(String query, String categoryFilter) {
         List<RecommendationItem> filteredRecommendations = new ArrayList<>();
         List<NearbyItem> filteredNearbyItems = new ArrayList<>();
@@ -220,10 +251,10 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
+        // Urutkan nearby items berdasarkan jarak jika lokasi tersedia
         if (userCurrentLocation != null && !filteredNearbyItems.isEmpty()) {
             filteredNearbyItems.sort((item1, item2) -> {
                 try {
-                    // Pastikan parsing jarak aman dari NullPointerException
                     String distStr1 = item1.getDistance() != null ? item1.getDistance() : "0 Meter";
                     String distStr2 = item2.getDistance() != null ? item2.getDistance() : "0 Meter";
 
@@ -241,7 +272,6 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
-
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -252,6 +282,7 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    // Metode untuk setup tombol "Lihat Semua"
     private void setupSeeAllButtons() {
         TextView seeAllRecommendations = findViewById(R.id.seeAllRecommendationsText);
         if (seeAllRecommendations != null) {
@@ -280,6 +311,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // Metode untuk meminta izin lokasi
     private void requestLocationPermissions() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, LOCATION_PERMISSION_REQUEST_CODE);
@@ -293,17 +325,33 @@ public class MainActivity extends AppCompatActivity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == LOCATION_PERMISSION_REQUEST_CODE) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                // Izin diberikan
                 getLastLocation();
             } else {
+                // Izin ditolak
                 Toast.makeText(this, "Izin lokasi diperlukan untuk fitur ini.", Toast.LENGTH_LONG).show();
                 currentLocationTextView.setText("Lokasi tidak tersedia");
+                // Tetap muat data tanpa lokasi jika izin ditolak
+                loadDataFromDatabase(false);
             }
         }
     }
 
+    // Metode untuk mendapatkan lokasi terakhir
     private void getLastLocation() {
+        // Jika fusedLocationClient entah mengapa null, inisialisasi ulang di sini
+        if (fusedLocationClient == null) {
+            fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+            Log.w(TAG, "fusedLocationClient was null in getLastLocation, re-initializing it defensively.");
+        }
+
+        // Cek izin lagi sebelum menggunakan client
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
                 ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            Log.e(TAG, "Permissions not granted in getLastLocation, cannot proceed.");
+            Toast.makeText(this, "Izin lokasi tidak diberikan.", Toast.LENGTH_LONG).show();
+            currentLocationTextView.setText("Lokasi tidak tersedia");
+            loadDataFromDatabase(false);
             return;
         }
 
@@ -316,17 +364,20 @@ public class MainActivity extends AppCompatActivity {
                             Log.d(TAG, "Location found: " + location.getLatitude() + ", " + location.getLongitude());
                             updateLocationUI(location);
                         } else {
-                            Log.w(TAG, "Last known location is null. Trying for current location or prompt user.");
+                            Log.w(TAG, "Last known location is null. Loading data without location.");
                             currentLocationTextView.setText("Mencari lokasi...");
+                            loadDataFromDatabase(false);
                         }
                     }
                 })
                 .addOnFailureListener(this, e -> {
                     Log.e(TAG, "Error getting location: " + e.getMessage());
                     currentLocationTextView.setText("Gagal mendapatkan lokasi");
+                    loadDataFromDatabase(false);
                 });
     }
 
+    // Metode untuk memperbarui UI dengan lokasi dan memuat data
     private void updateLocationUI(android.location.Location location) {
         Geocoder geocoder = new Geocoder(this, Locale.getDefault());
         try {
@@ -354,6 +405,22 @@ public class MainActivity extends AppCompatActivity {
             Log.e(TAG, "Geocoder service not available or network issue: " + e.getMessage());
             currentLocationTextView.setText("Gagal mendapatkan alamat");
         }
-        filterData(searchEditText.getText().toString().toLowerCase(Locale.getDefault()), currentCategoryFilter);
+        // Setelah lokasi didapat, panggil loadDataFromDatabase untuk memperbarui daftar dengan sorting jarak
+        loadDataFromDatabase(false);
+    }
+
+    // Metode untuk setup SwipeRefreshLayout
+    private void setupSwipeRefresh() {
+        swipeRefreshLayout.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
+            @Override
+            public void onRefresh() {
+                // Saat ditarik ke bawah, muat ulang data
+                requestLocationPermissions(); // Ini akan memicu loadDataFromDatabase(false) atau (true) tergantung kondisi
+            }
+        });
+
+        // Untuk memuat data pertama kali saat aplikasi dibuka, tampilkan indikator loading
+        swipeRefreshLayout.setRefreshing(true); // Mulai indikator untuk muatan awal
+        // requestLocationPermissions() sudah dipanggil di onCreate, jadi ini akan memicu loadDataFromDatabase(false)
     }
 }

@@ -53,6 +53,9 @@ dependencies {
     // Dependensi Google play service location
     implementation(libs.playservices.location)
 
+    // Dependensi SwipeRefreshLayout
+    implementation(libs.swiperefreshlayout)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
