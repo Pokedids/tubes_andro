@@ -25,38 +25,59 @@
         android:orientation="vertical"
         android:layout_gravity="center_vertical">
 
-        <TextView
-            android:id="@+id/destinationName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Nama Tujuan Wisata"
-            android:textSize="14sp"
-            android:textColor="#2A2A2A"
-            android:layout_marginBottom="4dp" />
-
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" > <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:layout_marginBottom="4dp">
-            <ImageView
-            android:layout_width="12dp"
-            android:layout_height="12dp"
-            android:src="@drawable/ic_location"
-            android:layout_marginEnd="4dp" />
 
             <TextView
-                android:id="@+id/destinationLocation"
-                android:layout_width="wrap_content"
+                android:id="@+id/destinationName"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Lokasi Tujuan"
-                android:textSize="12sp"
-                android:textColor="#A6A6A6" />
+                android:layout_weight="1"
+                android:text="Nama Tujuan Wisata"
+                android:textSize="14sp"
+                android:textColor="#2A2A2A"
+                />
+
+            <ImageView
+                android:id="@+id/bookmarkIcon"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="8dp"
+                android:padding="2dp"
+                android:src="@drawable/bookmark_border"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Bookmark" />
+
         </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" >
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="4dp">
+                <ImageView
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:src="@drawable/ic_location"
+                    android:layout_marginEnd="4dp" />
+
+                <TextView
+                    android:id="@+id/destinationLocation"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Lokasi Tujuan"
+                    android:textSize="12sp"
+                    android:textColor="#A6A6A6" />
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -70,15 +91,16 @@
                     android:layout_marginEnd="4dp"
                     android:src="@drawable/ic_distance" />
                 <TextView
-                android:id="@+id/distanceText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Jarak: 2.5 KM"
-                android:textSize="12sp"
-                android:textColor="#A6A6A6" />
+                    android:id="@+id/distanceText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Jarak: 2.5 KM"
+                    android:textSize="12sp"
+                    android:textColor="#A6A6A6" />
 
             </LinearLayout>
         </LinearLayout>
+
         <TextView
             android:id="@+id/moreDetailsText"
             android:layout_width="wrap_content"

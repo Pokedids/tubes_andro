@@ -10,32 +10,51 @@
     android:elevation="2dp">
 
     <com.google.android.material.imageview.ShapeableImageView
-    android:id="@+id/destinationImage"
-    android:layout_width="94dp"
-    android:layout_height="match_parent"
-    android:scaleType="centerCrop"
-    android:background="@drawable/gambar4"
-    android:layout_marginEnd="12dp"
-    app:shapeAppearanceOverlay="@style/RoundedImageView"/>
+        android:id="@+id/destinationImage"
+        android:layout_width="94dp"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:background="@drawable/gambar4"
+        android:layout_marginEnd="12dp"
+        app:shapeAppearanceOverlay="@style/RoundedImageView"/>
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:layout_gravity="center_vertical"
-        >
+        android:layout_gravity="center_vertical">
 
-        <TextView
-            android:id="@+id/destinationName"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Nama Tujuan Wisata"
-            android:textSize="14sp"
-            android:fontFamily="@font/poppins"
-            android:textColor="#2A2A2A"
-            android:layout_marginBottom="4dp" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="4dp">
 
+            <TextView
+                android:id="@+id/destinationName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Nama Tujuan Wisata"
+                android:textSize="14sp"
+                android:fontFamily="@font/poppins"
+                android:textColor="#2A2A2A"
+                />
+
+            <ImageView
+                android:id="@+id/bookmarkIcon"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="8dp"
+                android:padding="2dp"
+                android:src="@drawable/bookmark_border"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Bookmark" />
+
+        </LinearLayout>
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

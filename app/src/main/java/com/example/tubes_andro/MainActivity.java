@@ -41,6 +41,8 @@ import com.google.android.gms.location.SettingsClient;
 import com.google.android.gms.common.api.ResolvableApiException;
 import com.google.android.gms.location.LocationSettingsStatusCodes;
 import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -82,6 +84,8 @@ public class MainActivity extends AppCompatActivity {
 
     private SwipeRefreshLayout swipeRefreshLayout;
 
+    private FloatingActionButton bookmarkFab; // Deklarasi FAB
+
     private static final String TAG = "MainActivityDebug";
 
     @Override
@@ -100,6 +104,10 @@ public class MainActivity extends AppCompatActivity {
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
         Log.d(TAG, "fusedLocationClient initialized in onCreate.");
+
+        bookmarkFab = findViewById(R.id.bookmarkFab); // Inisialisasi FAB di initViews() juga bisa
+        // Panggil setupFab di sini atau di initViews()
+        setupBookmarkFab();
 
         requestLocationPermissions();
     }
@@ -123,6 +131,23 @@ public class MainActivity extends AppCompatActivity {
         categoryAlamLayout = findViewById(R.id.categoryAlamLayout);
         categoryMuseumLayout = findViewById(R.id.categoryMuseumLayout);
         categoryEdukasiLayout = findViewById(R.id.categoryEdukasiLayout);
+
+        bookmarkFab = findViewById(R.id.bookmarkFab);
+    }
+
+    // --- Metode baru untuk setup FAB Bookmark ---
+    private void setupBookmarkFab() {
+        if (bookmarkFab != null) {
+            bookmarkFab.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Intent intent = new Intent(MainActivity.this, BookmarksActivity.class);
+                    startActivity(intent);
+                }
+            });
+        } else {
+            Log.e(TAG, "FloatingActionButton with ID 'bookmarkFab' not found in beranda.xml");
+        }
     }
 
     private void setupRecyclerViews() {

@@ -1,4 +1,4 @@
-// NearbyAdapter.java (Revisi untuk Pemangkasan Nama Tempat Wisata)
+// NearbyAdapter.java (Revisi untuk Bookmark Icon)
 package com.example.tubes_andro;
 
 import android.content.Context;
@@ -9,17 +9,20 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast; // Import Toast
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder> {
 
     private List<NearbyItem> items;
     private Context context;
     private int layoutResId;
+    private BookmarkDao bookmarkDao; // Deklarasi BookmarkDao
 
     private static final String TAG = "NearbyAdapterDebug";
 
@@ -27,6 +30,7 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
         this.items = items;
         this.context = context;
         this.layoutResId = layoutResId;
+        this.bookmarkDao = AppDatabase.getDatabase(context).bookmarkDao(); // Inisialisasi BookmarkDao
         Log.d(TAG, "NearbyAdapter initialized with layoutResId: " + context.getResources().getResourceEntryName(layoutResId));
     }
 
@@ -52,6 +56,7 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         NearbyItem item = items.get(position);
+        TourismPlace place = item.getTourismPlace(); // Dapatkan TourismPlace lengkap
 
         Log.d(TAG, "onBindViewHolder called for position: " + position +
                 ", Name: " + item.getTitle() +
@@ -59,36 +64,15 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
                 ", Distance: " + item.getDistance() +
                 ", Image URL: " + item.getImageUrl());
 
-        // === PERUBAHAN DI SINI: Logika Pemangkasan Nama Tempat Wisata ===
-        String fullPlaceName = item.getTitle(); // Ambil nama tempat wisata asli
-        String displayPlaceName;
-        if (fullPlaceName != null && !fullPlaceName.isEmpty()) {
-            String[] words = fullPlaceName.split("\\s+");
-            StringBuilder truncatedName = new StringBuilder();
-            int wordLimit = 3; // Batas 3 kata untuk nama tempat wisata
-
-            for (int i = 0; i < Math.min(words.length, wordLimit); i++) {
-                truncatedName.append(words[i]).append(" ");
-            }
-            displayPlaceName = truncatedName.toString().trim();
-
-            if (words.length > wordLimit) {
-                displayPlaceName += "...";
-            }
-        } else {
-            displayPlaceName = "";
+        // Mengisi Title/Name
+        if (holder.titleTextView != null) {
+            holder.titleTextView.setText(place.getName());
+        } else if (holder.destinationName != null) {
+            holder.destinationName.setText(place.getName());
         }
-
-        if (holder.titleTextView != null) { // Untuk item_nearby.xml
-            holder.titleTextView.setText(fullPlaceName); // Nama di beranda tetap penuh
-        } else if (holder.destinationName != null) { // Untuk item_nearby_full_list_place.xml
-            holder.destinationName.setText(displayPlaceName); // Nama di "Lihat Semua" dipangkas
-        }
-        // === AKHIR PERUBAHAN PEMANGKASAN NAMA TEMPAT WISATA ===
-
 
         // Pengaturan Lokasi
-        String fullLocationName = item.getLocation();
+        String fullLocationName = place.getLocation();
         String displayLocationName;
         if (layoutResId == R.layout.item_nearby) {
             displayLocationName = fullLocationName;
@@ -127,7 +111,7 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
 
         // Pengaturan Deskripsi (untuk item_nearby.xml)
         if (holder.descriptionTextView != null) {
-            String fullDescription = item.getDescription();
+            String fullDescription = place.getDescription();
             if (fullDescription != null && !fullDescription.isEmpty()) {
                 String[] words = fullDescription.split("\\s+");
                 StringBuilder truncatedDescription = new StringBuilder();
@@ -145,7 +129,6 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
             }
         }
 
-
         // Mengisi Gambar
         ImageView targetImageView = null;
         if (holder.imageView != null) {
@@ -156,13 +139,59 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
 
         if (targetImageView != null) {
             Glide.with(targetImageView.getContext())
-                    .load(item.getTourismPlace().getImageUrl())
+                    .load(place.getImageUrl())
                     .placeholder(R.drawable.error)
                     .error(R.drawable.error)
                     .into(targetImageView);
         } else {
-            Log.e(TAG, "ImageView not found for item: " + item.getTitle() + " in layout " + holder.layoutName);
+            Log.e(TAG, "ImageView not found for item: " + place.getName() + " in layout " + holder.layoutName);
         }
+
+        // === LOGIKA BOOKMARK ICON ===
+        // Hanya tambahkan logika bookmark jika ikon bookmark ada di layout
+        if (holder.bookmarkIcon != null) {
+            // Cek status bookmark dan set ikon awal
+            AppDatabase.databaseWriteExecutor.execute(() -> {
+                boolean isBookmarked = bookmarkDao.isBookmarked(place.getId());
+                holder.itemView.post(() -> { // Update UI di Main Thread
+                    if (isBookmarked) {
+                        holder.bookmarkIcon.setImageResource(R.drawable.bookmark_filled);
+                    } else {
+                        holder.bookmarkIcon.setImageResource(R.drawable.bookmark_border);
+                    }
+                });
+            });
+
+            // Click listener untuk ikon bookmark
+            holder.bookmarkIcon.setOnClickListener(v -> {
+                AppDatabase.databaseWriteExecutor.execute(() -> { // Jalankan operasi DB di background
+                    boolean isCurrentlyBookmarked = bookmarkDao.isBookmarked(place.getId());
+                    if (isCurrentlyBookmarked) {
+                        // Hapus dari bookmark
+                        bookmarkDao.deleteByTourismPlaceId(place.getId());
+                        holder.itemView.post(() -> {
+                            holder.bookmarkIcon.setImageResource(R.drawable.bookmark_border);
+                            Toast.makeText(context, "Bookmark dihapus!", Toast.LENGTH_SHORT).show();
+                        });
+                    } else {
+                        // Tambahkan ke bookmark
+                        Bookmark newBookmark = new Bookmark(
+                                place.getId(), place.getName(), place.getLocation(), place.getImageUrl(),
+                                place.getDescription(), place.getHours(), place.getPrice(), place.getCategory(),
+                                place.getLatitude(), place.getLongitude()
+                        );
+                        bookmarkDao.insert(newBookmark);
+                        holder.itemView.post(() -> {
+                            holder.bookmarkIcon.setImageResource(R.drawable.bookmark_filled);
+                            Toast.makeText(context, "Bookmark ditambahkan!", Toast.LENGTH_SHORT).show();
+                        });
+                    }
+                });
+            });
+        } else {
+            Log.d(TAG, "Bookmark icon not found in layout " + holder.layoutName);
+        }
+        // === AKHIR LOGIKA BOOKMARK ICON ===
 
 
         holder.itemView.setOnClickListener(new View.OnClickListener() {
@@ -196,6 +225,7 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
         TextView destinationLocation;
         TextView distanceText;
         TextView moreDetailsText;
+        ImageView bookmarkIcon; // Deklarasi ImageView bookmark
 
         // Deklarasi ID dari item_nearby.xml
         ImageView imageView;
@@ -221,6 +251,7 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
             destinationLocation = findViewByIdAndLog(itemView, R.id.destinationLocation, "destinationLocation");
             distanceText = findViewByIdAndLog(itemView, R.id.distanceText, "distanceText");
             moreDetailsText = findViewByIdAndLog(itemView, R.id.moreDetailsText, "moreDetailsText");
+            bookmarkIcon = findViewByIdAndLog(itemView, R.id.bookmarkIcon, "bookmarkIcon"); // Inisialisasi ikon bookmark
         }
 
         private <T extends View> T findViewByIdAndLog(View parentView, int id, String idName) {
