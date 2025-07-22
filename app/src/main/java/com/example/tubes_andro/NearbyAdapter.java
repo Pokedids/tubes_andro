@@ -1,4 +1,4 @@
-// NearbyAdapter.java (Revisi untuk Bookmark Icon)
+// NearbyAdapter.java (Revisi untuk Placeholder Loading)
 package com.example.tubes_andro;
 
 import android.content.Context;
@@ -9,7 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast; // Import Toast
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
@@ -22,7 +22,13 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
     private List<NearbyItem> items;
     private Context context;
     private int layoutResId;
-    private BookmarkDao bookmarkDao; // Deklarasi BookmarkDao
+    private BookmarkDao bookmarkDao;
+
+    // Tipe View untuk loading dan normal
+    private static final int VIEW_TYPE_NORMAL = 0;
+    private static final int VIEW_TYPE_LOADING = 1;
+
+    private boolean showLoadingPlaceholder = true; // Flag untuk menampilkan placeholder
 
     private static final String TAG = "NearbyAdapterDebug";
 
@@ -30,39 +36,61 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
         this.items = items;
         this.context = context;
         this.layoutResId = layoutResId;
-        this.bookmarkDao = AppDatabase.getDatabase(context).bookmarkDao(); // Inisialisasi BookmarkDao
+        this.bookmarkDao = AppDatabase.getDatabase(context).bookmarkDao();
         Log.d(TAG, "NearbyAdapter initialized with layoutResId: " + context.getResources().getResourceEntryName(layoutResId));
     }
 
+    // Metode untuk memperbarui data
     public void updateData(List<NearbyItem> newData) {
-        if (this.items == null) {
-            this.items = new ArrayList<>();
-        }
+        this.showLoadingPlaceholder = false;
         this.items.clear();
         this.items.addAll(newData);
         notifyDataSetChanged();
         Log.d(TAG, "Data updated. New item count: " + items.size());
     }
 
+    // Metode untuk menampilkan placeholder saat loading
+    public void showLoading(int numberOfPlaceholders) {
+        this.showLoadingPlaceholder = true;
+        this.items.clear();
+        for (int i = 0; i < numberOfPlaceholders; i++) {
+            this.items.add(null); // Tambahkan item null sebagai placeholder
+        }
+        notifyDataSetChanged();
+        Log.d(TAG, "Showing " + numberOfPlaceholders + " nearby placeholders.");
+    }
+
+    @Override
+    public int getItemViewType(int position) {
+        if (showLoadingPlaceholder) {
+            return VIEW_TYPE_LOADING;
+        }
+        return VIEW_TYPE_NORMAL;
+    }
+
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(layoutResId, parent, false);
-        Log.d(TAG, "onCreateViewHolder: Inflating layout " + context.getResources().getResourceEntryName(layoutResId));
-        return new ViewHolder(view, context.getResources().getResourceEntryName(layoutResId));
+        View view;
+        if (viewType == VIEW_TYPE_LOADING) {
+            view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_nearby_placeholder, parent, false);
+            return new ViewHolder(view, true); // True menandakan ini adalah ViewHolder placeholder
+        } else {
+            view = LayoutInflater.from(parent.getContext()).inflate(layoutResId, parent, false);
+            return new ViewHolder(view, false, context.getResources().getResourceEntryName(layoutResId)); // False menandakan ini adalah ViewHolder normal
+        }
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        NearbyItem item = items.get(position);
-        TourismPlace place = item.getTourismPlace(); // Dapatkan TourismPlace lengkap
+        if (holder.getItemViewType() == VIEW_TYPE_LOADING) {
+            // Tidak perlu mengisi data untuk placeholder
+            return;
+        }
 
-        Log.d(TAG, "onBindViewHolder called for position: " + position +
-                ", Name: " + item.getTitle() +
-                ", Location: " + item.getLocation() +
-                ", Distance: " + item.getDistance() +
-                ", Image URL: " + item.getImageUrl());
+        // Logika untuk item normal
+        NearbyItem item = items.get(position);
+        TourismPlace place = item.getTourismPlace();
 
         // Mengisi Title/Name
         if (holder.titleTextView != null) {
@@ -76,7 +104,7 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
         String displayLocationName;
         if (layoutResId == R.layout.item_nearby) {
             displayLocationName = fullLocationName;
-        } else {
+        } else { // item_nearby_full_list_place.xml
             if (fullLocationName != null && !fullLocationName.isEmpty()) {
                 String[] words = fullLocationName.split("\\s+");
                 StringBuilder truncatedLocation = new StringBuilder();
@@ -98,7 +126,6 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
         } else if (holder.destinationLocation != null) {
             holder.destinationLocation.setText(displayLocationName);
         }
-
 
         // Pengaturan Jarak
         if (holder.distanceTextView != null) {
@@ -147,13 +174,11 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
             Log.e(TAG, "ImageView not found for item: " + place.getName() + " in layout " + holder.layoutName);
         }
 
-        // === LOGIKA BOOKMARK ICON ===
-        // Hanya tambahkan logika bookmark jika ikon bookmark ada di layout
+        // Logika Bookmark Icon
         if (holder.bookmarkIcon != null) {
-            // Cek status bookmark dan set ikon awal
             AppDatabase.databaseWriteExecutor.execute(() -> {
                 boolean isBookmarked = bookmarkDao.isBookmarked(place.getId());
-                holder.itemView.post(() -> { // Update UI di Main Thread
+                holder.itemView.post(() -> {
                     if (isBookmarked) {
                         holder.bookmarkIcon.setImageResource(R.drawable.bookmark_filled);
                     } else {
@@ -162,19 +187,16 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
                 });
             });
 
-            // Click listener untuk ikon bookmark
             holder.bookmarkIcon.setOnClickListener(v -> {
-                AppDatabase.databaseWriteExecutor.execute(() -> { // Jalankan operasi DB di background
+                AppDatabase.databaseWriteExecutor.execute(() -> {
                     boolean isCurrentlyBookmarked = bookmarkDao.isBookmarked(place.getId());
                     if (isCurrentlyBookmarked) {
-                        // Hapus dari bookmark
                         bookmarkDao.deleteByTourismPlaceId(place.getId());
                         holder.itemView.post(() -> {
                             holder.bookmarkIcon.setImageResource(R.drawable.bookmark_border);
                             Toast.makeText(context, "Bookmark dihapus!", Toast.LENGTH_SHORT).show();
                         });
                     } else {
-                        // Tambahkan ke bookmark
                         Bookmark newBookmark = new Bookmark(
                                 place.getId(), place.getName(), place.getLocation(), place.getImageUrl(),
                                 place.getDescription(), place.getHours(), place.getPrice(), place.getCategory(),
@@ -191,8 +213,6 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
         } else {
             Log.d(TAG, "Bookmark icon not found in layout " + holder.layoutName);
         }
-        // === AKHIR LOGIKA BOOKMARK ICON ===
-
 
         holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -215,6 +235,9 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
 
     @Override
     public int getItemCount() {
+        if (showLoadingPlaceholder) {
+            return items.size();
+        }
         return items != null ? items.size() : 0;
     }
 
@@ -225,7 +248,7 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
         TextView destinationLocation;
         TextView distanceText;
         TextView moreDetailsText;
-        ImageView bookmarkIcon; // Deklarasi ImageView bookmark
+        ImageView bookmarkIcon;
 
         // Deklarasi ID dari item_nearby.xml
         ImageView imageView;
@@ -234,34 +257,36 @@ public class NearbyAdapter extends RecyclerView.Adapter<NearbyAdapter.ViewHolder
         TextView distanceTextView;
         TextView descriptionTextView;
 
+        boolean isPlaceholder;
         String layoutName;
 
-        ViewHolder(View itemView, String layoutName) {
+        ViewHolder(View itemView, boolean isPlaceholder) { // Konstruktor untuk item normal
             super(itemView);
-            this.layoutName = layoutName;
+            this.isPlaceholder = isPlaceholder;
+            this.layoutName = ""; // Default kosong
 
-            imageView = findViewByIdAndLog(itemView, R.id.imageView, "imageView");
-            titleTextView = findViewByIdAndLog(itemView, R.id.titleTextView, "titleTextView");
-            locationTextView = findViewByIdAndLog(itemView, R.id.locationTextView, "locationTextView");
-            distanceTextView = findViewByIdAndLog(itemView, R.id.distanceTextView, "distanceTextView");
-            descriptionTextView = findViewByIdAndLog(itemView, R.id.descriptionTextView, "descriptionTextView");
+            if (!isPlaceholder) {
+                // Inisialisasi views normal (sesuai ID di item_nearby.xml dan item_nearby_full_list_place.xml)
+                imageView = itemView.findViewById(R.id.imageView);
+                titleTextView = itemView.findViewById(R.id.titleTextView);
+                locationTextView = itemView.findViewById(R.id.locationTextView);
+                distanceTextView = itemView.findViewById(R.id.distanceTextView);
+                descriptionTextView = itemView.findViewById(R.id.descriptionTextView);
 
-            destinationImage = findViewByIdAndLog(itemView, R.id.destinationImage, "destinationImage");
-            destinationName = findViewByIdAndLog(itemView, R.id.destinationName, "destinationName");
-            destinationLocation = findViewByIdAndLog(itemView, R.id.destinationLocation, "destinationLocation");
-            distanceText = findViewByIdAndLog(itemView, R.id.distanceText, "distanceText");
-            moreDetailsText = findViewByIdAndLog(itemView, R.id.moreDetailsText, "moreDetailsText");
-            bookmarkIcon = findViewByIdAndLog(itemView, R.id.bookmarkIcon, "bookmarkIcon"); // Inisialisasi ikon bookmark
+                destinationImage = itemView.findViewById(R.id.destinationImage);
+                destinationName = itemView.findViewById(R.id.destinationName);
+                destinationLocation = itemView.findViewById(R.id.destinationLocation);
+                distanceText = itemView.findViewById(R.id.distanceText);
+                moreDetailsText = itemView.findViewById(R.id.moreDetailsText);
+                bookmarkIcon = itemView.findViewById(R.id.bookmarkIcon); // Bookmark icon
+            }
+            // Tidak perlu findViewByIdAndLog di sini
         }
 
-        private <T extends View> T findViewByIdAndLog(View parentView, int id, String idName) {
-            T view = parentView.findViewById(id);
-            if (view == null) {
-                Log.e(TAG, "ViewHolder: " + idName + " (ID: " + parentView.getContext().getResources().getResourceEntryName(id) + ") NOT FOUND in layout " + layoutName);
-            } else {
-                Log.d(TAG, "ViewHolder: " + idName + " (ID: " + parentView.getContext().getResources().getResourceEntryName(id) + ") FOUND in layout " + layoutName);
-            }
-            return view;
+        // Tambahan konstruktor untuk ViewHolder normal dengan layoutName
+        ViewHolder(View itemView, boolean isPlaceholder, String layoutName) {
+            this(itemView, isPlaceholder);
+            this.layoutName = layoutName;
         }
     }
 }

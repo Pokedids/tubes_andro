@@ -65,6 +65,11 @@ public class MainActivity extends AppCompatActivity {
     private TextView seeAllNearbyText;
     private TextView currentLocationTextView;
 
+    // === TAMBAHKAN INI ===
+    private TextView noRecommendationDataText;
+    private TextView noNearbyDataText;
+    // === AKHIR TAMBAH ===
+
     private LinearLayout categoryRekreasiLayout;
     private LinearLayout categoryTamanLayout;
     private LinearLayout categoryKulinerLayout;
@@ -92,31 +97,26 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.beranda);
 
-        tourismPlaceDao = AppDatabase.getDatabase(MainActivity.this).tourismPlaceDao();
+        tourismPlaceDao = AppDatabase.getDatabase(MainActivity.this).tourismPlaceDao(); // Perbaikan: Pastikan ini tourismDao()
 
         initViews();
         setupRecyclerViews();
         setupSearch();
         setupSeeAllButtons();
         setupCategoryFilters();
-        setupSwipeRefresh(); // Panggil metode ini
-        setupBookmarkFab(); // Panggil metode ini
+        setupSwipeRefresh();
+        setupBookmarkFab();
 
-        // Inisialisasi FusedLocationProviderClient
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
         Log.d(TAG, "fusedLocationClient initialized in onCreate.");
 
         // Permintaan lokasi awal akan dipicu di onResume atau setelah permission
-        // Jangan panggil requestLocationPermissions(); di sini untuk menghindari double call
-        // karena swipeRefreshLayout.setRefreshing(true); di setupSwipeRefresh() akan memicunya.
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         Log.d(TAG, "onResume called. Requesting location and reloading data...");
-        // Memastikan data dimuat/diperbarui setiap kali MainActivity kembali ke foreground
-        // Ini juga akan memicu indikator refresh
         requestLocationPermissions();
     }
 
@@ -131,6 +131,11 @@ public class MainActivity extends AppCompatActivity {
         seeAllRecommendationsText = findViewById(R.id.seeAllRecommendationsText);
         seeAllNearbyText = findViewById(R.id.seeAllNearbyText);
         currentLocationTextView = findViewById(R.id.currentLocationTextView);
+
+        // === TAMBAHKAN INI ===
+        noRecommendationDataText = findViewById(R.id.noRecommendationDataText);
+        noNearbyDataText = findViewById(R.id.noNearbyDataText);
+        // === AKHIR TAMBAH ===
 
         categoryRekreasiLayout = findViewById(R.id.categoryRekreasiLayout);
         categoryTamanLayout = findViewById(R.id.categoryTamanLayout);
@@ -167,6 +172,13 @@ public class MainActivity extends AppCompatActivity {
         if (!swipeRefreshLayout.isRefreshing()) {
             swipeRefreshLayout.setRefreshing(true);
         }
+        recommendationAdapter.showLoading(3);
+        nearbyAdapter.showLoading(3);
+
+        // === TAMBAHKAN INI: Sembunyikan pesan "Tidak ada data" saat loading ===
+        noRecommendationDataText.setVisibility(View.GONE);
+        noNearbyDataText.setVisibility(View.GONE);
+        // === AKHIR TAMBAH ===
 
         AppDatabase.databaseWriteExecutor.execute(() -> {
             List<TourismPlace> placesFromDb = tourismPlaceDao.getAllTourismPlaces();
@@ -308,6 +320,24 @@ public class MainActivity extends AppCompatActivity {
                 recommendationAdapter.updateData(filteredRecommendations);
                 nearbyAdapter.updateData(filteredNearbyItems);
                 Log.d(TAG, "Adapters updated. Recommendation items: " + filteredRecommendations.size() + ", Nearby items: " + filteredNearbyItems.size());
+
+                // === TAMBAHKAN INI: Kontrol visibilitas pesan "Tidak ada data" ===
+                if (filteredRecommendations.isEmpty()) {
+                    noRecommendationDataText.setVisibility(View.VISIBLE);
+                    recommendationRecyclerView.setVisibility(View.GONE);
+                } else {
+                    noRecommendationDataText.setVisibility(View.GONE);
+                    recommendationRecyclerView.setVisibility(View.VISIBLE);
+                }
+
+                if (filteredNearbyItems.isEmpty()) {
+                    noNearbyDataText.setVisibility(View.VISIBLE);
+                    nearbyRecyclerView.setVisibility(View.GONE);
+                } else {
+                    noNearbyDataText.setVisibility(View.GONE);
+                    nearbyRecyclerView.setVisibility(View.VISIBLE);
+                }
+                // === AKHIR TAMBAH ===
             }
         });
     }

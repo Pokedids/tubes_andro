@@ -3,16 +3,19 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F5F5"
     android:padding="16dp"
-    android:fitsSystemWindows="true"> <TextView
+    android:background="#F5F5F5"
+    android:fitsSystemWindows="true">
+
+    <TextView
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:text="Bookmark Saya"
     android:textSize="20sp"
     android:textStyle="bold"
     android:textColor="#1F2937"
-    android:layout_marginBottom="16dp" />
+    android:layout_marginBottom="16dp"
+    />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/bookmarksRecyclerView"

@@ -64,6 +64,17 @@
             android:layout_height="match_parent"
             android:scrollbars="vertical" />
 
+        <TextView
+            android:id="@+id/noDataFoundText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tidak ada rekomendasi yang ditemukan."
+            android:gravity="center"
+            android:padding="16dp"
+            android:textColor="#6B7280"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
     </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton

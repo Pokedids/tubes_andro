@@ -11,17 +11,16 @@
 
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="0dp"
+        android:layout_height="match_parent" android:layout_margin="0dp"
         android:elevation="8dp"
         >
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            >
 
-            <!-- Destination Image -->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="280dp">
@@ -33,18 +32,13 @@
                     android:scaleType="centerCrop"
                     android:src="@drawable/wisata_tangkuban" />
 
-                <!-- Category Badge -->
-
             </RelativeLayout>
 
-            <!-- Content Container -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
+                android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"
                 android:padding="20dp">
 
-                <!-- Title -->
                 <TextView
                     android:id="@+id/titleText"
                     android:layout_width="match_parent"
@@ -55,14 +49,11 @@
                     android:textSize="24sp"
                     android:textStyle="bold" />
 
-                <!-- Info Container -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="0dp"
                     android:orientation="vertical">
-
-                    <!-- Location Info -->
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -114,7 +105,6 @@
 
                     </LinearLayout>
 
-                    <!-- Hours Info -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -138,7 +128,6 @@
 
                     </LinearLayout>
 
-                    <!-- Price Info -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -164,7 +153,6 @@
 
                 </LinearLayout>
 
-                <!-- Description -->
                 <TextView
                     android:id="@+id/descriptionText"
                     android:layout_width="match_parent"
@@ -176,18 +164,26 @@
                     android:textColor="#6B7280"
                     android:textSize="14sp" />
 
-                <!-- Route Button -->
+            </LinearLayout>
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="0dp"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp">
+
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/routeButton"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginTop="8dp"
-                    android:background="@drawable/button"
+                    android:layout_marginBottom="20dp" android:background="@drawable/button"
                     android:text="Tampilkan Rute"
                     android:textColor="#FFFFFF"
                     android:textSize="14sp"
                     android:textStyle="bold" />
-
             </LinearLayout>
 
         </LinearLayout>

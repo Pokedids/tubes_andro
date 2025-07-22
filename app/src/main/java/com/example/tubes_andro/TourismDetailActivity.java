@@ -1,12 +1,12 @@
-// TourismDetailActivity.java (Final untuk Fitur Tampilkan Rute)
+// TourismDetailActivity.java (Revisi untuk Kategori Dinamis)
 package com.example.tubes_andro;
 
 import android.content.Intent;
-import android.net.Uri; // Pastikan ini diimpor
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.widget.Button; // Import Button
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -19,27 +19,25 @@ import java.util.Locale;
 
 public class TourismDetailActivity extends AppCompatActivity {
 
-    public static final String EXTRA_TOURISM_PLACE = "extra_tourism_place"; // Kunci untuk Intent
+    public static final String EXTRA_TOURISM_PLACE = "extra_tourism_place";
     private TourismPlace currentPlace;
-    private static final String TAG = "TourismDetailActivity"; // Ubah TAG agar lebih spesifik
+    private static final String TAG = "TourismDetailActivity";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.card_wisata_detail); // Pastikan ini adalah nama layout Anda
+        setContentView(R.layout.card_wisata_detail);
 
-        // Ambil data TourismPlace dari Intent
         currentPlace = (TourismPlace) getIntent().getSerializableExtra(EXTRA_TOURISM_PLACE);
 
         if (currentPlace != null) {
             displayPlaceDetails(currentPlace);
-            setupShowRouteButton(); // Panggil metode untuk tombol rute
+            setupShowRouteButton();
         } else {
             Toast.makeText(this, "Data tempat wisata tidak ditemukan.", Toast.LENGTH_SHORT).show();
-            finish(); // Tutup activity jika data tidak ada
+            finish();
         }
 
-        // Mengatur tombol kembali di ActionBar
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             getSupportActionBar().setTitle(currentPlace != null ? currentPlace.getName() : "Detail Tempat");
@@ -52,6 +50,7 @@ public class TourismDetailActivity extends AppCompatActivity {
         TextView locationText = findViewById(R.id.locationText);
         TextView descriptionText = findViewById(R.id.descriptionText);
         TextView categoryText = findViewById(R.id.categoryText);
+        ImageView categoryIcon = findViewById(R.id.categoryIcon); // Inisialisasi categoryIcon
         TextView hoursText = findViewById(R.id.hoursText);
         TextView priceText = findViewById(R.id.priceText);
 
@@ -61,19 +60,53 @@ public class TourismDetailActivity extends AppCompatActivity {
         hoursText.setText("Jam Buka: " + place.getHours());
         priceText.setText("Harga Tiket: " + place.getPrice());
 
-        // Untuk category, kita masih mengisi placeholder atau menambahkannya ke CSV jika dinamis
-        categoryText.setText("Kategori: " + place.getCategory()); // Sekarang menggunakan kategori dari data
+        // === PERUBAHAN DI SINI: SET KATEGORI DAN IKON DINAMIS ===
+        categoryText.setText(place.getCategory()); // Set teks kategori dari data
+
+        // Set ikon kategori berdasarkan nama kategori
+        int iconResId = getCategoryIcon(place.getCategory());
+        if (iconResId != 0) {
+            categoryIcon.setImageResource(iconResId);
+        } else {
+            categoryIcon.setImageResource(R.drawable.error); // Ikon default jika kategori tidak dikenal
+        }
+        // === AKHIR PERUBAHAN ===
 
         Glide.with(this)
                 .load(place.getImageUrl())
-                .placeholder(R.drawable.error) // Gunakan placeholder yang sudah Anda punya
-                .error(R.drawable.error) // Gunakan error image yang sudah Anda punya
+                .placeholder(R.drawable.error)
+                .error(R.drawable.error)
                 .into(destinationImage);
     }
 
-    // --- Metode untuk tombol "Tampilkan Rute" ---
+    // --- Metode Baru: Mengembalikan Resource ID Ikon Berdasarkan Kategori ---
+    private int getCategoryIcon(String category) {
+        // Pastikan nama kategori sesuai dengan yang ada di CSV Anda
+        // Dan pastikan drawable ic_recreation, ic_park, dst. ada di res/drawable
+        switch (category.toLowerCase(Locale.getDefault())) {
+            case "rekreasi":
+                return R.drawable.rekreasi; // Sesuaikan dengan nama drawable Anda
+            case "taman":
+                return R.drawable.taman;     // Sesuaikan dengan nama drawable Anda
+            case "kuliner":
+                return R.drawable.kuliner;   // Sesuaikan dengan nama drawable Anda
+            case "pemandangan":
+                return R.drawable.pemandangan; // Sesuaikan dengan nama drawable Anda
+            case "agrowisata":
+                return R.drawable.agrowisata; // Sesuaikan dengan nama drawable Anda
+            case "alam":
+                return R.drawable.alam;       // Sesuaikan dengan nama drawable Anda
+            case "museum":
+                return R.drawable.museum;     // Sesuaikan dengan nama drawable Anda
+            case "edukasi":
+                return R.drawable.edukasi;   // Sesuaikan dengan nama drawable Anda
+            default:
+                return 0; // Mengembalikan 0 jika kategori tidak dikenal (akan menggunakan ikon default)
+        }
+    }
+
     private void setupShowRouteButton() {
-        Button routeButton = findViewById(R.id.routeButton); // Gunakan ID yang benar: routeButton
+        Button routeButton = findViewById(R.id.routeButton);
         if (routeButton != null) {
             routeButton.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -96,28 +129,23 @@ public class TourismDetailActivity extends AppCompatActivity {
         double longitude = currentPlace.getLongitude();
         String placeName = currentPlace.getName();
 
-        // Bangun URI untuk Intent Google Maps
-        // "google.navigation:q=" untuk navigasi langsung
-        // "geo:latitude,longitude?q=" untuk menampilkan lokasi di peta dengan marker
-        String uri = String.format(Locale.ENGLISH, "google.navigation:q=%f,%f(%s)", latitude, longitude, placeName);
+        String uri = String.format(Locale.ENGLISH,
+                "http://maps.google.com/maps?saddr=Current+Location&daddr=%f,%f(%s)&travelmode=driving&dir_action=navigate", // Ini adalah format URL yang benar
+                latitude, longitude, Uri.encode(placeName));
         Uri gmmIntentUri = Uri.parse(uri);
 
-        // Buat Intent untuk membuka Google Maps
         Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
-        mapIntent.setPackage("com.google.android.apps.maps"); // Pastikan hanya dibuka oleh Google Maps
 
-        // Cek apakah ada aplikasi yang bisa menangani Intent ini
         if (mapIntent.resolveActivity(getPackageManager()) != null) {
             startActivity(mapIntent);
         } else {
-            Toast.makeText(this, "Aplikasi Google Maps tidak ditemukan. Silakan instal Google Maps.", Toast.LENGTH_LONG).show();
-            Log.e(TAG, "Google Maps app not found.");
+            Toast.makeText(this, "Tidak ada aplikasi peta yang ditemukan untuk menampilkan rute. Silakan instal Google Maps atau aplikasi peta lainnya.", Toast.LENGTH_LONG).show();
+            Log.e(TAG, "No map application found to handle the intent: " + gmmIntentUri.toString());
         }
     }
 
     @Override
     public boolean onSupportNavigateUp() {
-        // Mengatur fungsionalitas tombol back di ActionBar
         onBackPressed();
         return true;
     }
